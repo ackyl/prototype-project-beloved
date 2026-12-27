@@ -10,7 +10,7 @@ export function PropertyNote({ trait, isNew }: { trait: TraitId; isNew: boolean 
     <div className={`property${isNew ? " new" : ""}`}>
       <BodySprite trait={trait} scale={2} />
       <p>
-        <span className="property-top">{isNew ? "New property" : "Body left behind"}</span>
+        <span className="property-top">{isNew ? "New body property" : "Remains"}</span>
         <b>{t.name}</b>
         {isNew ? <span className="property-line">{t.line}</span> : null}
       </p>
@@ -21,56 +21,44 @@ export function PropertyNote({ trait, isNew }: { trait: TraitId; isNew: boolean 
 const pad = (n: number) => String(n).padStart(3, "0");
 export const stars = (n: number) => "★".repeat(n) + "☆".repeat(5 - n);
 
+/** A defect report, filed by the defect. */
 export function DeathCard({ death }: { death: LastDeath }) {
-  const def = death.id ? deathById[death.id] : null;
-  if (def?.twist)
-    return (
-      <div className="death-card new twist" role="status">
-        <p className="card-top">
-          <span>Not an attempt</span>
-          <b className="badge">New</b>
-        </p>
-        <h2>
-          <span className="num">#{def.n}</span>
-          {def.name}
-        </h2>
-        <p className="joke">{def.joke}</p>
-        <p className="rook">
-          <span>Rook:</span> <b className="stars">{stars(5)}</b> obviously.
-        </p>
-        <p className="log">Human: provisionally confirmed. Learned: {def.learned}</p>
-      </div>
-    );
+  const def = death.id ? deathById[death.id] : null,
+    { name, joke, note, verdict } = def ?? UNCATALOGUED;
   return (
     <div className={`death-card${death.isNew ? " new" : ""}`} role="status">
       <p className="card-top">
-        <span>Attempt {pad(death.attempt)}</span>
-        {def ? (
-          death.isNew ? (
-            <b className="badge">New</b>
-          ) : (
-            <b className="badge repeat">Repeat ×{death.count}</b>
-          )
+        <span>Run {pad(death.attempt)}</span>
+        {!def ? (
+          <b className="badge repeat">Not logged</b>
+        ) : death.isNew ? (
+          <b className="badge">New defect</b>
         ) : (
-          <b className="badge repeat">Doesn't count</b>
+          <b className="badge repeat">Repeat ×{death.count}</b>
         )}
       </p>
       <h2>
         {def ? <span className="num">#{def.n}</span> : null}
-        {def?.name ?? UNCATALOGUED.name}
+        {name}
       </h2>
-      <p className="joke">{def?.joke ?? UNCATALOGUED.joke}</p>
-      <p className="rook">
-        <span>Rook:</span>{" "}
-        {def && death.isNew ? <b className="stars">{stars(def.stars)}</b> : "boring."}
-      </p>
-      <p className="log">
-        Still not human. Learned: {def?.learned ?? UNCATALOGUED.learned}
+      <p className="joke">{joke}</p>
+      <dl className="report">
+        <div>
+          <dt>Severity</dt>
+          <dd>{def && death.isNew ? <b className="stars" aria-label={`${def.stars} out of 5`}>{stars(def.stars)}</b> : "Fatal, again"}</dd>
+        </div>
+        <div>
+          <dt>Notes</dt>
+          <dd>{note}</dd>
+        </div>
+      </dl>
+      <p className="verdict">
+        <span>Closed:</span> {verdict}
       </p>
       {death.trait ? <PropertyNote trait={death.trait} isNew={death.traitNew} /> : null}
       {death.bonus.map((id) => (
         <p className="bonus" key={id}>
-          Also unlocked: #{deathById[id].n} {deathById[id].name}
+          Also filed: #{deathById[id].n} {deathById[id].name}
         </p>
       ))}
     </div>

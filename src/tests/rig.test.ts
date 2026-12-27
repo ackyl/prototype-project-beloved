@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { buildBlock } from "../game/level/block";
 import { fall, type Loose } from "../rendering/loose";
 import * as rig from "../rendering/rig";
-import { ivory, partsLost } from "../rendering/robot";
+import { regalia, partsLost } from "../rendering/robot";
 import { T } from "../rendering/vector";
 
 const soles = (p: rig.Pose) => {
@@ -68,7 +68,7 @@ it("gives an old body the same missing limbs every time", () => {
 
 it("drops a loose limb onto the street and lets it rest", () => {
   const level = buildBlock();
-  const arm: Loose = { kind: "nearArm", x: 6 * T, y: 27 * T, vx: 0.5, vy: -2, a: 0.4, va: 0.2, bend: 0.3, age: 0, resting: false, colors: ivory };
+  const arm: Loose = { kind: "nearArm", x: 6 * T, y: 27 * T, vx: 0.5, vy: -2, a: 0.4, va: 0.2, bend: 0.3, age: 0, resting: false, colors: regalia };
   for (let i = 0; i < 400; i++) fall(arm, level);
   expect(arm.resting).toBe(true);
   expect(arm.y).toBeGreaterThan(29 * T);

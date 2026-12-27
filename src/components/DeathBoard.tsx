@@ -1,4 +1,4 @@
-import { BOARD, deathById } from "../game/data/deaths";
+import { BOARD } from "../game/data/deaths";
 import { TRAIT_ORDER, TRAITS } from "../game/data/traits";
 import type { Game } from "../game/state";
 import { Icon } from "./Icon";
@@ -7,24 +7,23 @@ import { BodySprite } from "./BodySprite";
 
 export function DeathBoard({ g, close }: { g: Game; close: () => void }) {
   const found = BOARD.filter((d) => g.board[d.id]).length;
-  const laughing = g.board.laughing ? deathById.laughing : null;
   return (
     <div className="dialog board" role="dialog" aria-modal="true" aria-labelledby="board-title">
       <div className="dialog-head">
         <div>
-          <h2 id="board-title">Death Board</h2>
+          <h2 id="board-title">Defect Board</h2>
           <p className="micro">
-            {found} of {BOARD.length} found · {g.attempts} {g.attempts === 1 ? "attempt" : "attempts"}
-            {g.carted ? ` · ${g.carted} carted away by Bas` : ""}
+            {found} of {BOARD.length} filed · 0 fixed · {g.attempts} {g.attempts === 1 ? "run" : "runs"}
+            {g.carted ? ` · ${g.carted} of you disposed of by Bas` : ""}
           </p>
         </div>
-        <button className="square" aria-label="Close Death Board" onClick={close}>
+        <button className="square" aria-label="Close Defect Board" onClick={close}>
           <Icon name="close" />
         </button>
       </div>
       <section className="shelf" aria-labelledby="shelf-title">
         <h3 id="shelf-title">
-          Useful bodies <span className="micro">{Object.keys(g.traits).length} of {TRAIT_ORDER.length} properties found</span>
+          Reusable remains <span className="micro">{Object.keys(g.traits).length} of {TRAIT_ORDER.length} properties found</span>
         </h3>
         <ul>
           {TRAIT_ORDER.map((id) => {
@@ -39,13 +38,13 @@ export function DeathBoard({ g, close }: { g: Game; close: () => void }) {
                     <strong>{t.name}</strong>
                     <span className="line">{t.line}</span>
                     <span className="meta">
-                      First: attempt {found.first} · {count} in the block
+                      First: run {found.first} · {count} in the block
                     </span>
                   </>
                 ) : (
                   <>
                     <strong>???</strong>
-                    <span className="line">Some deaths leave a body that can do something.</span>
+                    <span className="line">Some defects leave a body that can still do something.</span>
                   </>
                 )}
               </li>
@@ -53,8 +52,16 @@ export function DeathBoard({ g, close }: { g: Game; close: () => void }) {
           })}
         </ul>
       </section>
-      <h3 className="deaths-title">Deaths</h3>
+      <h3 className="deaths-title">Defects</h3>
       <ol className="polaroids">
+        {g.rebuilt ? (
+          <li className="found withheld">
+            <span className="num">#000</span>
+            <strong>[ withheld ]</strong>
+            <span className="joke">Reported by: you. Filed eleven years before you were installed.</span>
+            <span className="verdict">Closed: do not reopen</span>
+          </li>
+        ) : null}
         {BOARD.map((d) => {
           const entry = g.board[d.id];
           return (
@@ -64,6 +71,7 @@ export function DeathBoard({ g, close }: { g: Game; close: () => void }) {
                 <>
                   <strong>{d.name}</strong>
                   <span className="joke">{d.joke}</span>
+                  <span className="verdict">Closed: {d.verdict}</span>
                   <span className="meta">
                     <b className="stars">{stars(d.stars)}</b> ×{entry.count}
                     {d.trait ? <span className="leaves"> · leaves {TRAITS[d.trait].name.toLowerCase()}</span> : null}
@@ -71,7 +79,7 @@ export function DeathBoard({ g, close }: { g: Game; close: () => void }) {
                 </>
               ) : (
                 <>
-                  <strong>{d.secret ? "Secret" : "???"}</strong>
+                  <strong>{d.secret ? "Off the test plan" : "Untested"}</strong>
                   <span className="hint">Rook: “{d.hint}”</span>
                   {d.corpses ? <span className="meta">Needs old bodies</span> : null}
                 </>
@@ -79,13 +87,6 @@ export function DeathBoard({ g, close }: { g: Game; close: () => void }) {
             </li>
           );
         })}
-        {laughing ? (
-          <li className="found twist">
-            <span className="num">#{laughing.n}</span>
-            <strong>{laughing.name}</strong>
-            <span className="joke">{laughing.joke}</span>
-          </li>
-        ) : null}
       </ol>
     </div>
   );

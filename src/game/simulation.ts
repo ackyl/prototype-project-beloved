@@ -4,7 +4,7 @@ import { checkHazards, updateCompactor, updateCrane, updateTram, updateVending }
 import { chargeBodies, controlled, updateKindness, updateStunts } from "./stunts";
 import { updateDevices } from "./devices";
 import { updateStranded } from "./traits";
-import { afterDeath, updateDark, updateParty } from "./twist";
+import { afterDeath, updateDark } from "./twist";
 import { updatePlayer } from "./player";
 import { grabOrThrow, updateBodies } from "./props";
 import { interact } from "./interact";
@@ -102,7 +102,6 @@ export function tick(g: Game) {
   updateCrane(g);
   updateVending(g);
   updateKindness(g);
-  updateParty(g);
   chargeBodies(g);
   updateStranded(g);
   if (g.phase === "dead" && g.phaseTicks === 1) afterDeath(g);

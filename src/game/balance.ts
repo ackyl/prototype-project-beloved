@@ -91,12 +91,11 @@ export const CRANE_IDLE_TICKS = 600;
 export const CRANE_SPEED = 0.09;
 export const SPEECH_TICKS = 210;
 
-// Chunk 4: the twist.
+// Chunk 4: the rebuild.
 /** Unique board deaths before the replicator runs low on feedstock. */
 export const TWIST_AT = 12;
 /** Length of the dark stretch while the neighbours rebuild you. */
 export const TWIST_DARK_TICKS = 60 * 7;
-export const PARTY_TICKS = 60 * 12;
 
 // Body properties: every transformed body follows the same rules everywhere.
 /** Landing on a spring-loaded body: about 6 tiles up, or 7.75 holding jump or up. */

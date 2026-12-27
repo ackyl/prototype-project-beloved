@@ -2,7 +2,9 @@
 
 ## Overview
 
-A magical solarpunk sandbox platformer about a cheerful android that read **"ONLY HUMANS DIE"** on a torn scrap of paper and is now very scientifically trying to become human. Its replicator keeps printing new copies. The old bodies stay where they fell, and some of them come out different: springy, flat, charged, magnetized or inflated. Every body it leaves behind becomes a new tool. The neighbours have opinions.
+A dreamlike sandbox platformer about a small brass robot doing quality assurance in a giant forest. The work order says to test the block until something fails, and so far it's always you. A replicator prints a replacement each time. The old bodies stay where they fell, and some of them come out different: springy, flat, charged, magnetized or inflated. Every body becomes a new tool. The colleagues have opinions, and now and then one of them says slightly too much.
+
+![The inspector back at the replicator after testing the canal](docs/gameplay.jpg)
 
 ## Run locally
 
@@ -13,13 +15,13 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite and choose **Start** from the main menu. Start continues your saved game when one is available. Play in landscape. Turning a device to portrait pauses play and shows a rotate prompt. Rotate back to continue.
+Open the local URL printed by Vite and choose **Clock in** on the main menu. It continues your saved game when one is available. Play in landscape. Turning a device to portrait pauses play and shows a rotate prompt. Rotate back to continue.
 
 ## How to play
 
-The v0.3 slice is playable end to end. Search one city block for 25 authored deaths. Some deaths leave a body with a physical property, and every body with that property behaves the same way anywhere: spring-loaded bodies bounce things, flattened bodies bridge and glide, charged bodies run machines from energy sockets, magnetized bodies stick to scrap metal, and inflated bodies float and ride updrafts. Carry, throw, stack and combine them to reach new places, and check the Death Board for hints from Rook and the properties you have found. Four neighbours react as the story develops.
+The v0.3 slice is playable end to end. Search one city block for 25 authored defects, each found by dying of it. Some leave a body with a physical property, and every body with that property behaves the same way anywhere: spring-loaded bodies bounce things, flattened bodies bridge and glide, charged bodies run machines from energy sockets, magnetized bodies stick to scrap metal, and inflated bodies float and ride updrafts. Carry, throw, stack and combine them to reach new places, and check the Defect Board for hints from Rook and the properties you have found. Four neighbours react as the story develops.
 
-The main menu covers the basic controls. A longer guide is available from Pause. The music and effects start when you choose Start. The speaker button mutes both and remembers your choice. Progress saves in the browser. **Start over…** in the pause menu erases it after confirmation.
+The main menu covers the basic controls. A longer guide is available from Pause. The music and effects start when you clock in. The speaker button mutes both and remembers your choice. Progress saves in the browser. **Start over…** in the pause menu erases it after confirmation.
 
 ## Controls
 
@@ -34,15 +36,8 @@ On mobile, a joystick appears under your left thumb, and Use, Grab / Throw and J
 | Climb down or drop through a platform | ↓ | Joystick down |
 | Grab or throw | Q. Use ↑ + Q to throw high or ↓ + Q to set down. | Grab / Throw |
 | Use, talk | E | Use |
-| Death Board | Tab | Death Board button |
-| Change skin | V | Brush button |
+| Defect Board | Tab | Defects button |
 | Skip to the replicator | ↑, Q or E while dead | Jump, Grab / Throw, or Use |
-
-## Skins
-
-The same block comes in four skins: **Midnight Solarpunk**, **Clay & Porcelain**, **Jungle Automaton** and **Noir Automaton**. Pick one on the main menu or in Pause, or press V to change in the middle of play. A skin changes how everything looks and nothing about how it plays. The browser remembers your choice.
-
-![The same moment in all four skins](docs/skins.png)
 
 ## Verification
 
@@ -52,6 +47,8 @@ npm run test
 npm run build
 npm run preview
 ```
+
+The score is rendered by `node tools/score.mjs`, which needs ffmpeg. The result is already in the repository.
 
 ## Deployment
 

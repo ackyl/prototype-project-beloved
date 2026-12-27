@@ -2,7 +2,6 @@ import { CORPSE_CAP, PRINT_TICKS } from "./balance";
 import {
   bonusFor,
   classify,
-  deathById,
   UNCATALOGUED,
   type Cause,
   type CorpsePose,
@@ -171,7 +170,7 @@ function cartOldest(g: Game, newest: number) {
     g.bodies.splice(g.bodies.indexOf(oldest), 1);
     g.carted++;
     emit(g, { type: "carted", attempt: oldest.attempt ?? 0 });
-    emit(g, { type: "speech", who: "bas", text: `Taking attempt ${oldest.attempt ?? 0}. For scrap. Don't ask.` });
+    emit(g, { type: "speech", who: "bas", text: `Taking run ${oldest.attempt ?? 0}. Asset disposal. Don't ask where.` });
   }
 }
 
@@ -195,6 +194,5 @@ export function finishPrinting(g: Game) {
   }
 }
 
-/** Unique board entries found so far, excluding the twist. */
-export const uniqueDeaths = (g: Game) =>
-  Object.keys(g.board).filter((id) => !deathById[id as keyof typeof deathById].twist).length;
+/** Unique board entries found so far. */
+export const uniqueDeaths = (g: Game) => Object.keys(g.board).length;

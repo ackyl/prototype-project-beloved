@@ -199,7 +199,7 @@ export function floatInWater(g: Game, b: Body) {
   if (!water) return false;
   const level = WATER_SURFACE + Math.min(FLOAT_SINK, b.h * 0.5);
   if (bottom(b) <= level) return false;
-  if (b.vy > 4 && firstTime(g, "float")) emit(g, { type: "speech", who: "you", text: "My old bodies float! Good to know. The warranty never said." });
+  if (b.vy > 4 && firstTime(g, "float")) emit(g, { type: "speech", who: "you", text: "My old bodies float. That should have been in the manual. So should a lot of things." });
   if (b.vy > 4) fx(g, "splash", cx, WATER_SURFACE);
   b.y = level - b.h;
   b.vy = 0;
@@ -257,7 +257,7 @@ export function updateStranded(g: Game) {
   }
   if (!lost.length) return;
   fetchStrays(g, lost);
-  emit(g, { type: "speech", who: "bas", text: lost.length > 1 ? `Got ${lost.length} of you down off the sky. Again.` : "Got one of you down off the sky. Again." });
+  emit(g, { type: "speech", who: "bas", text: lost.length > 1 ? `Got ${lost.length} of you down off the sky. Scratched the paint, too.` : "Got one of you down off the sky. Scratched the paint, too." });
 }
 
 export { overlaps };

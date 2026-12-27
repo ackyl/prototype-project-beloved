@@ -1,13 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8.5 -13 17 19">
-  <defs>
-    <linearGradient id="s" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#fff1dc"/><stop offset="1" stop-color="#d9b4d6"/></linearGradient>
-    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#24124f"/><stop offset="1" stop-color="#4a2a9c"/></linearGradient>
-  </defs>
-  <path d="M0-4.6Q0-6.6 0-8" fill="none" stroke="#1fa88c" stroke-width="1.1" stroke-linecap="round"/>
-  <path d="M0-7.8Q-1.4-12-6-11.6-4.6-7 0-7.8Z" fill="#1fa88c"/>
-  <path d="M0-7.8Q1-12.400 6-12.300 5-7 0-7.800Z" fill="#6af0a0"/>
-  <path d="M-6.200.4C-6.400-4.200-3.700-5 .1-5 4.300-5 6.300-3.600 6.300.2 6.300 3.600 4.300 4.500.3 4.500-3.700 4.500-6.100 3.800-6.200.4Z" fill="url(#s)" stroke="#2a1650" stroke-width="1.100"/>
-  <rect x="-2.300" y="-2.900" width="8.100" height="5.900" rx="2.800" fill="url(#v)"/>
-  <ellipse cx="0" cy="0" rx=".85" ry="1.450" fill="#74f7ff"/><ellipse cx="3.600" cy="0" rx=".85" ry="1.450" fill="#74f7ff"/>
-  <circle cx="-4.200" cy=".3" r="1.900" fill="#ff9d4d" stroke="#2a1650" stroke-width=".6"/><circle cx="-4.200" cy=".3" r=".8" fill="#74f7ff" stroke="#3b3f9e" stroke-width=".6"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -14 21 22">
+  <path d="M-7 4.600Q-4.900 3-4.700.6C-4.600-2.600-2.800-6.200-1.500-9.400H1.700C3.200-6.200 6.200-2.600 6.200.6 6.400 3 8 4.600 8 4.600Q.6 9.400-7 4.600Z" fill="#d9a53a" stroke="#1a1130" stroke-width="1.300" stroke-linejoin="round"/>
+  <path d="M-3-6.200 .4-4.200 4-6.200" fill="none" stroke="#1a1130" stroke-width=".8"/>
+  <circle cx=".1" cy="-10.800" r="1.800" fill="#d93a2b" stroke="#1a1130" stroke-width="1"/>
+  <path d="M-1.900-2Q2.400-3.600 6.100-2 6.700.6 5.400 2.800 2.200 4.300-1 2.800-2.200.6-1.900-2Z" fill="#6fd3dc" stroke="#1a1130" stroke-width="1"/>
+  <path d="M-.4-.3H1.600M3.100-.3H5.100M1.300 1.900H3.200" stroke="#1a1130" stroke-width=".9" stroke-linecap="round"/>
 </svg>

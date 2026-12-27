@@ -71,8 +71,8 @@ export function updateStunts(g: Game) {
   if (p.pigeons > 0 && p.pigeons <= PIGEON_GATHER_TICKS) {
     if (Math.abs(p.vx) > 0.2 || !p.grounded || p.climbing) {
       p.pigeons = 0;
-      say(g, "you", "They left. I moved. Rude of me.");
-    } else if (++p.pigeons > PIGEON_GATHER_TICKS) say(g, "you", "Oh! Oh no. Oh, lovely. Oh no.");
+      say(g, "you", "They left. I moved. No commitment from either side.");
+    } else if (++p.pigeons > PIGEON_GATHER_TICKS) say(g, "you", "Oh. Oh no. Oh, I can see my desk. Oh no.");
   }
   p.heat = inZone(g, "solar") ? p.heat + 1 : Math.max(0, p.heat - 2);
   if (p.heat >= SOLAR_TICKS) return kill(g, "solar");
@@ -94,7 +94,7 @@ export function updateKindness(g: Game) {
     const p = g.player;
     if (g.phase === "alive" && Math.abs(centerX(p) - pell.x) <= 3.2 && Math.abs(bottom(p) - pell.y) < 1.6)
       kill(g, "kindness");
-    else say(g, "pell", "...Oh. Where'd you go? I'll keep them warm.");
+    else say(g, "pell", "...Oh. Where'd you go? I'll keep them warm. I always do.");
     return;
   }
   for (const b of g.bodies) {
@@ -102,7 +102,7 @@ export function updateKindness(g: Game) {
     const spot = findSpot(g, b.w, b.h, pell.x + 1.1, pell.y);
     if (spot) Object.assign(b, spot);
     g.kindness = KINDNESS_TICKS;
-    say(g, "pell", "A crate! Thank you, love. Here, take these bowls. And these. And—");
+    say(g, "pell", "A crate! You remembered. Here, take these bowls. And these. And—");
     return;
   }
 }

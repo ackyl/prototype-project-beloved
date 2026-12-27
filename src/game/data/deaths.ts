@@ -1,4 +1,4 @@
-// The Death Board: a hand-written registry. Each death has a trigger predicate
+// The Defect Board: a hand-written registry. Each death has a trigger predicate
 // over a DeathEvent. The first matching entry wins, so specific combinations
 // sit above the general causes they refine. Some deaths leave a body with a
 // physical property (see traits.ts): death as a way of making tools.
@@ -24,8 +24,7 @@ export type Cause =
   | "planted"
   | "springs"
   | "inflator"
-  | "skyward"
-  | "laughing";
+  | "skyward";
 
 export type CorpsePose = "upright" | "flat" | "upside" | "cube";
 export type CorpseTint = "none" | "fried" | "wet" | "zapped" | "melted" | "rusty" | "leafy";
@@ -34,11 +33,11 @@ export type DeathEvent = {
   cause: Cause;
   /** Tiles fallen, for falls. */
   fall: number;
-  /** What lifted the android before the fall, if anything. */
+  /** What lifted the inspector before the fall, if anything. */
   lifted: "crane" | null;
   /** Carrying an old body at the moment of death. */
   holdingCorpse: boolean;
-  /** For bonks: what landed on the android, and how many bonks in a short window. */
+  /** For bonks: what landed on the inspector, and how many bonks in a short window. */
   bonkKind: "corpse" | "prop" | null;
   bonks: number;
   /** Neighbours who could see the death. */
@@ -74,29 +73,28 @@ export type DeathId =
   | "overshot"
   | "returnToSender"
   | "hotAir"
-  | "weatherBalloon"
-  | "laughing";
+  | "weatherBalloon";
 
 export type DeathDef = {
   id: DeathId;
-  /** Board number, 1–26. */
+  /** Board number, 1–25. */
   n: number;
   name: string;
   /** The card's punchline. */
   joke: string;
-  /** The android's research log entry. */
-  learned: string;
+  /** What the inspector writes in the notes field. */
+  note: string;
+  /** How the report was closed. Nothing has ever been fixed. */
+  verdict: string;
   /** Rook's hint for a locked slot. */
   hint: string;
-  /** Rook's rating, out of five. */
+  /** Severity as rated by Rook, out of five. */
   stars: number;
   secret?: boolean;
   /** Needs old bodies to set up. */
   corpses?: boolean;
   /** Awarded alongside another death rather than instead of it. */
   bonus?: boolean;
-  /** Only the twist awards it. */
-  twist?: boolean;
   pose: CorpsePose;
   tint: CorpseTint;
   /** The property the body is left with, if any. */
@@ -104,17 +102,16 @@ export type DeathDef = {
   match: (e: DeathEvent) => boolean;
 };
 
-const never = () => false;
-
 /** In board order. Matching order is MATCH_ORDER below. */
 export const DEATHS: DeathDef[] = [
   {
     id: "gravity",
     n: 1,
-    name: "Gravity Research",
-    joke: "Fell a very long way. Landed with excellent posture.",
-    learned: "Gravity is consistent. Annoyingly so.",
-    hint: "the roof is very tall. just saying.",
+    name: "Gravity Compliance",
+    joke: "Fell off the roof to confirm there was a ground. There was.",
+    note: "Ground present in all tested locations.",
+    verdict: "Works as designed",
+    hint: "the roof has an edge. nobody's signed it off. just saying.",
     stars: 2,
     pose: "flat",
     tint: "none",
@@ -124,9 +121,10 @@ export const DEATHS: DeathDef[] = [
     id: "tram",
     n: 2,
     name: "Mind the Gap",
-    joke: "The 7:15 was on time. You were not.",
-    learned: "Trams have right of way. And weight.",
-    hint: "the tram doesn't brake for robots.",
+    joke: "The tram was on time. First thing all day that was.",
+    note: "Trams do not brake for staff.",
+    verdict: "Won't fix: tram is senior to you",
+    hint: "the tram doesn't brake for staff. stand on the track and get that in writing.",
     stars: 3,
     pose: "flat",
     tint: "none",
@@ -136,10 +134,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "compacted",
     n: 3,
-    name: "Compacted",
-    joke: "Now available in a convenient cube.",
-    learned: "I am 40% more portable than previously believed.",
-    hint: "bas's big squisher. stand in it.",
+    name: "Reduced Footprint",
+    joke: "Management asked for a smaller footprint. Here.",
+    note: "I am 40% more portable and 100% less employed.",
+    verdict: "Shipped",
+    hint: "bas's compactor. stand under it. it's basically a meeting room.",
     stars: 3,
     pose: "cube",
     tint: "none",
@@ -149,9 +148,10 @@ export const DEATHS: DeathDef[] = [
     id: "fried",
     n: 4,
     name: "Deep Fried",
-    joke: "Golden. Crispy. Still not human.",
-    learned: "Auntie Pell's oil is 180 degrees. I am not.",
-    hint: "auntie pell's cart has a very hot pot.",
+    joke: "Golden, crisp, and still on the clock.",
+    note: "Fryer oil runs at 180 degrees. So, briefly, did I.",
+    verdict: "Known issue: delicious",
+    hint: "pell's cart has a very hot pot and no lid. that's two findings already.",
     stars: 3,
     pose: "upright",
     tint: "fried",
@@ -161,9 +161,10 @@ export const DEATHS: DeathDef[] = [
     id: "canal",
     n: 5,
     name: "Not Waterproof",
-    joke: "The warranty was very clear about this.",
-    learned: "The canal is wet. I am now also wet. And off.",
-    hint: "the canal. you know what to do.",
+    joke: "The brochure said “water resistant”. The brochure was written by sales.",
+    note: "Submersion rating: no.",
+    verdict: "Documentation updated",
+    hint: "the canal. walk in. the brochure says you'll be fine.",
     stars: 2,
     pose: "flat",
     tint: "wet",
@@ -172,10 +173,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "vending",
     n: 6,
-    name: "Vending Machine Revenge",
-    joke: "It kept the coin, too.",
-    learned: "Vending machines hold grudges.",
-    hint: "shake the drinks machine. a LOT.",
+    name: "Vending Dispute",
+    joke: "It took the money, then the tester.",
+    note: "The machine considers the matter closed. It is lying on it.",
+    verdict: "Escalated",
+    hint: "shake the drinks machine. keep shaking. it escalates.",
     stars: 4,
     pose: "flat",
     tint: "none",
@@ -186,9 +188,10 @@ export const DEATHS: DeathDef[] = [
     id: "overclocked",
     n: 7,
     name: "Overclocked",
-    joke: "Briefly, you could hear colours.",
-    learned: "The market power strip is 240 volts of opinion.",
-    hint: "the power strip by the building. plug in. trust me.",
+    joke: "For one second you were very, very good at your job.",
+    note: "Peak output achieved. Peak lasted one second.",
+    verdict: "Performance issue",
+    hint: "the power strip by the building. plug yourself in. read nothing first.",
     stars: 3,
     pose: "upright",
     tint: "zapped",
@@ -198,10 +201,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "solar",
     n: 8,
-    name: "Solar Flair",
-    joke: "Fashionably melted.",
-    learned: "Concentrated sunlight: excellent for tea, bad for me.",
-    hint: "where all bas's mirrors point. stand there. wait.",
+    name: "Burnout",
+    joke: "Worked until you melted. HR calls it “engagement”.",
+    note: "Tolerance for sunlight: high. Tolerance for this job: found it.",
+    verdict: "Reclassified as passion",
+    hint: "stand where all of bas's mirrors point. stay late.",
     stars: 4,
     pose: "upright",
     tint: "melted",
@@ -211,9 +215,10 @@ export const DEATHS: DeathDef[] = [
     id: "crane",
     n: 9,
     name: "Crane Game",
-    joke: "You won! The prize was you. Dropped.",
-    learned: "I am magnetic. I am also not a prize.",
-    hint: "the magnet picks up metal stuff. you're metal stuff.",
+    joke: "Picked up, carried, dropped. Like a project.",
+    note: "I was magnetic for eleven seconds. It was nice to be wanted.",
+    verdict: "Dropped from scope",
+    hint: "the yard magnet picks up anything metal and lets go of it later. be metal.",
     stars: 4,
     pose: "flat",
     tint: "none",
@@ -223,10 +228,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "rusted",
     n: 10,
-    name: "Rusted Through",
-    joke: "Juniper says you're 'very compostable'.",
-    learned: "Patience plus water equals rust.",
-    hint: "juniper's drippy pipe on the roof. stand under it. for ages.",
+    name: "Long-Term Support",
+    joke: "Stood under a drip until the end of your service life.",
+    note: "Everything is water damage if you wait.",
+    verdict: "End of life",
+    hint: "juniper's leaky pipe on the roof. stand under it. bring nothing to do.",
     stars: 2,
     pose: "upright",
     tint: "rusty",
@@ -236,9 +242,10 @@ export const DEATHS: DeathDef[] = [
     id: "kindness",
     n: 11,
     name: "Crushed by Kindness",
-    joke: "Auntie Pell says sorry. Auntie Pell says eat something.",
-    learned: "Helping is dangerous. I will do it again anyway.",
-    hint: "help auntie pell. she needs a crate at her cart.",
+    joke: "Helped a colleague. Never again, medically speaking.",
+    note: "Kindness has a load limit. It is seven bowls.",
+    verdict: "Won't fix: she means well",
+    hint: "pell needs a crate at her cart. she will be so grateful. watch out.",
     stars: 5,
     pose: "flat",
     tint: "none",
@@ -247,10 +254,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "pigeons",
     n: 12,
-    name: "Pigeon Rapture",
-    joke: "They took you up. They did not bring you down gently.",
-    learned: "Pigeons are a community. A strong one.",
-    hint: "pell gives out crumbs. pigeons LOVE crumbs. then don't move.",
+    name: "Duck Acquisition",
+    joke: "They took you over. Then they let you go.",
+    note: "Ducks act as a group and feel nothing.",
+    verdict: "Restructured",
+    hint: "get crumbs off pell. scatter them outside. hold still while the ducks discuss you.",
     stars: 5,
     pose: "flat",
     tint: "none",
@@ -259,10 +267,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "clothesline",
     n: 13,
-    name: "Clothesline Express",
-    joke: "Next stop: the sign. Last stop: also the sign.",
-    learned: "Washing lines are not public transport.",
-    hint: "the washing line goes from the roof to the tram stop. wheee.",
+    name: "Fast Track",
+    joke: "The washing line ends at a sign. So did you.",
+    note: "There is one way to move quickly here, and it is down.",
+    verdict: "Road map item",
+    hint: "the washing line runs from the roof to the tram stop. it has no brakes and neither do you.",
     stars: 4,
     pose: "upside",
     tint: "none",
@@ -271,10 +280,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "selfInflicted",
     n: 14,
-    name: "Self-Inflicted",
-    joke: "Hit by yourself. Technically a team effort.",
-    learned: "My old body is heavier than I remember.",
-    hint: "throw an old you straight up. then look up.",
+    name: "Self-Assessment",
+    joke: "Hit on the head by your own past work.",
+    note: "My earlier output carries more weight than expected.",
+    verdict: "Assigned to: you",
+    hint: "throw an old you straight up. then review it from underneath.",
     stars: 4,
     corpses: true,
     pose: "flat",
@@ -284,10 +294,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "twoForOne",
     n: 15,
-    name: "Two for One",
-    joke: "Bulk discount.",
-    learned: "Cubes stack better than I do.",
-    hint: "take an old you into the squisher. hold it tight.",
+    name: "Batch Processing",
+    joke: "Crushed two units in one cycle. Efficiency is up. Morale is a cube.",
+    note: "Two of me fit in the space for one. Please do not tell Facilities.",
+    verdict: "Duplicate",
+    hint: "carry an old you into the compactor. hold on to it.",
     stars: 5,
     corpses: true,
     pose: "cube",
@@ -297,10 +308,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "stairway",
     n: 16,
-    name: "Stairway to Heaven",
-    joke: "Climbed yourself to touch the sky. The sky was a power line.",
-    learned: "I am, in fact, my own ladder.",
-    hint: "the power line over the street is too high. for ONE of you.",
+    name: "Career Ladder",
+    joke: "Climbed over your former selves to reach the top. It was a live wire.",
+    note: "The view from the top is 11,000 volts.",
+    verdict: "Promoted, posthumously",
+    hint: "the power line over the street is too high for one of you. so use several.",
     stars: 5,
     corpses: true,
     pose: "upright",
@@ -311,10 +323,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "groupHug",
     n: 17,
-    name: "Group Hug",
-    joke: "Three of you, one of you, all very flat.",
-    learned: "I love me. Maybe too much.",
-    hint: "get three old yous to land on you at once.",
+    name: "Team Building",
+    joke: "Three of you showed up. All of them landed.",
+    note: "There is no “I” in team. There were four of me.",
+    verdict: "Attendance was mandatory",
+    hint: "get three old yous to land on you at once. it's called alignment.",
     stars: 5,
     corpses: true,
     pose: "flat",
@@ -324,10 +337,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "bored",
     n: 18,
-    name: "Bored to Death",
-    joke: "Stood still for three minutes. Rook fell asleep too.",
-    learned: "Doing nothing is surprisingly fatal.",
-    hint: "do NOTHING. for ages.",
+    name: "Idle Timeout",
+    joke: "Stood still for three minutes. The system assumed the worst and was right.",
+    note: "Doing nothing is fatal. It is also most meetings.",
+    verdict: "Session expired",
+    hint: "do nothing. for three whole minutes. you'll be great at it.",
     stars: 3,
     secret: true,
     pose: "upright",
@@ -337,10 +351,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "embarrassment",
     n: 19,
-    name: "Died of Embarrassment",
-    joke: "Everyone saw. Everyone.",
-    learned: "Being watched makes it count more.",
-    hint: "die where all four of us can see you.",
+    name: "Stakeholder Demo",
+    joke: "It failed live, in front of everyone who matters.",
+    note: "Works on my machine. I am the machine.",
+    verdict: "Presented as intended",
+    hint: "fail where all four of us can see it. we'll clear our calendars.",
     stars: 5,
     secret: true,
     bonus: true,
@@ -351,10 +366,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "plant",
     n: 20,
-    name: "Tried Being a Plant",
-    joke: "Juniper watered you. You did not grow.",
-    learned: "Photosynthesis is not supported on this model.",
-    hint: "juniper's planter has room for one more.",
+    name: "Put Down Roots",
+    joke: "Juniper watered you. You did not grow as a person. Or a plant.",
+    note: "Photosynthesis is not supported on this model.",
+    verdict: "Feature request",
+    hint: "juniper's planter has room for one more. get in. it's the only benefits package here.",
     stars: 4,
     secret: true,
     pose: "upright",
@@ -365,9 +381,10 @@ export const DEATHS: DeathDef[] = [
     id: "woundUp",
     n: 21,
     name: "Wound Too Tight",
-    joke: "Tightened the knee springs to eleven. They only went to ten.",
-    learned: "My service station has a 'too much' setting. I found it.",
-    hint: "your own service station tightens springs. ALL the way, if you ask nicely.",
+    joke: "The dial went to eleven. The knees went to the ceiling.",
+    note: "Under enough tension, I am the one who gives.",
+    verdict: "Stress test: passed",
+    hint: "your own service station tightens knee springs. it does not know when to stop. who does.",
     stars: 3,
     pose: "upright",
     tint: "none",
@@ -377,10 +394,11 @@ export const DEATHS: DeathDef[] = [
   {
     id: "overshot",
     n: 22,
-    name: "Overshot",
-    joke: "Boing. Boing. Boiiiing. Splat.",
-    learned: "What goes up is mostly me. What comes down is also me.",
-    hint: "bounce off a springy you. hold jump the whole way. don't aim.",
+    name: "Exceeded Targets",
+    joke: "You beat the target by four storeys. The target was the floor.",
+    note: "Growth is easy. It is the landing that gets audited.",
+    verdict: "Rounded down",
+    hint: "bounce off a springy you and hold jump all the way. do not plan the landing.",
     stars: 4,
     corpses: true,
     pose: "flat",
@@ -391,9 +409,10 @@ export const DEATHS: DeathDef[] = [
     id: "returnToSender",
     n: 23,
     name: "Return to Sender",
-    joke: "You threw yourself away. You came back.",
-    learned: "Springs return all parcels. Promptly. Onto the head.",
-    hint: "throw an old you onto a springy you. then stand where it lands. physics!",
+    joke: "You threw yourself away. You were returned as undeliverable.",
+    note: "I cannot get rid of me. I have tried the post.",
+    verdict: "Reopened",
+    hint: "throw an old you onto a springy you. then stand where it comes down.",
     stars: 5,
     corpses: true,
     pose: "flat",
@@ -404,9 +423,10 @@ export const DEATHS: DeathDef[] = [
     id: "hotAir",
     n: 24,
     name: "Full of Hot Air",
-    joke: "Inflated to 40 PSI. Rated for 30. Bas has the tyre gauge to prove it.",
-    learned: "I am not a tyre. I am, however, now a balloon.",
-    hint: "bas keeps a tyre pump up in his loft. getting up there is your problem.",
+    joke: "Inflated to 40 PSI. Rated for 30. Promoted immediately.",
+    note: "I have never felt so light, or had so little in me.",
+    verdict: "Overstated",
+    hint: "bas keeps a tyre pump in his loft. use it on yourself. getting up there is your problem.",
     stars: 4,
     pose: "upright",
     tint: "none",
@@ -416,34 +436,22 @@ export const DEATHS: DeathDef[] = [
   {
     id: "weatherBalloon",
     n: 25,
-    name: "Weather Balloon",
-    joke: "Last seen heading north. Very north. Upwards north.",
-    learned: "The sky has a top. I have touched it. It was cold.",
-    hint: "hold a floaty you over bas's big fan. the fan has to be ON.",
+    name: "Moved to the Cloud",
+    joke: "Everyone said to move to the cloud. It's cold and nobody answers.",
+    note: "The sky has a top. I touched it. It felt painted.",
+    verdict: "Migrated",
+    hint: "hold a floaty you over bas's big fan. the fan has to be on. then stop arguing with it.",
     stars: 5,
     corpses: true,
     pose: "flat",
     tint: "wet",
     match: (e) => e.cause === "skyward",
   },
-  {
-    id: "laughing",
-    n: 26,
-    name: "Died Laughing",
-    joke: "Not technically a death. Human: provisionally confirmed.",
-    learned: "Only humans die laughing. I laughed.",
-    hint: "",
-    stars: 5,
-    twist: true,
-    pose: "upright",
-    tint: "none",
-    match: never,
-  },
 ];
 
 export const deathById = Object.fromEntries(DEATHS.map((d) => [d.id, d])) as Record<DeathId, DeathDef>;
 
-/** Specific combinations first. Bonus and twist deaths are matched separately. */
+/** Specific combinations first. Bonus deaths are matched separately. */
 const MATCH_ORDER: DeathId[] = [
   "twoForOne",
   "groupHug",
@@ -451,7 +459,7 @@ const MATCH_ORDER: DeathId[] = [
   "returnToSender",
   "selfInflicted",
   "overshot",
-  ...DEATHS.filter((d) => !d.bonus && !d.twist).map((d) => d.id),
+  ...DEATHS.filter((d) => !d.bonus).map((d) => d.id),
 ];
 
 export function classify(e: DeathEvent): DeathDef | null {
@@ -463,14 +471,15 @@ export function bonusFor(e: DeathEvent): DeathDef[] {
   return DEATHS.filter((d) => d.bonus && d.match(e));
 }
 
-/** Pose and tint for a cause that matched nothing on the board. */
+/** Pose, tint and paperwork for a cause that matched nothing on the board. */
 export const UNCATALOGUED = {
   pose: "flat" as CorpsePose,
   tint: "none" as CorpseTint,
-  name: "Uncatalogued",
-  joke: "Rook says it doesn't count. Too normal.",
-  learned: "Some deaths are just not original enough.",
+  name: "Not Reproducible",
+  joke: "You died, but not in a way anyone can use.",
+  note: "Regular death. No findings.",
+  verdict: "Not a bug",
 };
 
-/** The board without the twist entry: what the player can find by playing. */
-export const BOARD = DEATHS.filter((d) => !d.twist);
+/** Everything the player can find, in board order. */
+export const BOARD = DEATHS;

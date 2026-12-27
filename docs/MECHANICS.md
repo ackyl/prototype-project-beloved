@@ -4,7 +4,7 @@
 
 **Status:** Implemented rules for v0.3 (v0.2 plus body properties). Numbers are starting tunables. Keep them in `src/game/balance.ts` and record any changes after implementation.
 
-Explore the block, discover deaths, and return from the replicator. Old bodies stay in the world and the Death Board records discoveries.
+Explore the block, find defects by dying of them, and return from the replicator. Old bodies stay in the world and the Defect Board records discoveries.
 
 ## Controls and interaction
 
@@ -16,7 +16,7 @@ Explore the block, discover deaths, and return from the replicator. Old bodies s
 - **Dropping below you:** in the air, use Down + Q to drop what you carry straight under your feet, then land on it. That is how towers of old bodies get built.
 - **Placement is always valid.** A released prop goes to the first free spot: where it was carried (when throwing) or in front of your feet (when setting down). If that spot is blocked, it goes inside your own box, which is always free.
 - **Interact (E):** talk to neighbours and use objects like the vending machine, crane controls, fryer or replicator.
-- **Controls:** Left and Right to walk, Up to jump or climb, Down to climb down or drop through a platform, Q to grab or throw, E to interact, Tab for the Death Board, V to change the skin, Esc to pause. On mobile, a joystick under the left thumb walks, climbs and aims throws, and buttons on the right supply Use, Grab / Throw and Jump. Pushing the stick up never jumps; away from a ladder it does nothing.
+- **Controls:** Left and Right to walk, Up to jump or climb, Down to climb down or drop through a platform, Q to grab or throw, E to interact, Tab for the Defect Board, Esc to pause. On mobile, a joystick under the left thumb walks, climbs and aims throws, and buttons on the right supply Use, Grab / Throw and Jump. Pushing the stick up never jumps; away from a ladder it does nothing.
 - When two opposing directions are held, the most recently pressed one wins. Releasing it resumes the other.
 - **Ladders:** press Up beside a ladder or Down at its top to climb. The top of a ladder works as a one-way platform. Release Up or Down and press Left or Right to let go.
 
@@ -35,7 +35,7 @@ Explore the block, discover deaths, and return from the replicator. Old bodies s
 
 **Interactions (E)**
 
-E uses the nearest thing within about 1.4 tiles: the vending machine, power strip, service station, planter, washing line, compactor button, Bas's tyre pump, the crane lever in the crow's nest, the Death Board corkboard, or a neighbour. A prompt at the top of the screen names it. With Pell's crumbs and nothing else in reach, E scatters them.
+E uses the nearest thing within about 1.4 tiles: the vending machine, power strip, service station, planter, washing line, compactor button, Bas's tyre pump, the crane lever in the crow's nest, the Defect Board corkboard, or a neighbour. A prompt at the top of the screen names it. With Pell's crumbs and nothing else in reach, E scatters them.
 
 **Using a machine while carrying an old body works on the body instead of you.** The power strip charges it, the service station makes it spring-loaded and the tyre pump inflates it, with no death. Props refuse politely ("It has no knees").
 
@@ -46,11 +46,11 @@ E uses the nearest thing within about 1.4 tiles: the vending machine, power stri
 **Death and replication**
 
 1. A hazard fires a typed **death event** (`{ cause, context }`). The context includes things like what you were holding, fall height, wetness and which neighbours can see you.
-2. The android freezes in its current pose, and sparks and bolts pop out. The live player becomes a **Corpse** entity.
-3. A **death card** slides in: either *NEW: Deep Fried* with a joke line and Rook's star rating, or *Repeat: Mind the Gap ×4* with "boring." If the body has a property, the card shows it; the first time a property turns up it is presented with the body and its one sentence, and recorded on the board's *Useful bodies* shelf. A machine changing a carried body for the first time shows the same panel on its own.
+2. The robot freezes in its current pose, and sparks and bolts pop out. The live player becomes a **Corpse** entity.
+3. A **death card** slides in: a defect report with the run number, the name, a joke, a severity out of five stars, the inspector's notes and how it was closed. A repeat says *Repeat ×4* and "Fatal, again". If the body has a property, the card shows it; the first time a property turns up it is presented with the body and its one sentence, and recorded on the board's *Reusable remains* shelf. A machine changing a carried body for the first time shows the same panel on its own.
 4. The replicator dings and a fresh copy steps out of the pod. **The whole cycle takes 3 s or less and can be skipped** with any action key.
 
-Every death increments the attempt counter shown in the top bar.
+Every death increments the run counter shown in the top bar.
 
 **Corpses**
 
@@ -59,42 +59,41 @@ Every death increments the attempt counter shown in the top bar.
 - There is a cap of about 40 corpses. When it's reached, Bas wheels the oldest **plain** body away. Bodies with a property go only when nothing plain is left, and never the body that was just made.
 - Corpses persist across sessions through local save.
 
-**The Death Board (authored list)**
+**The Defect Board (authored list)**
 
-- Deaths are a hand-written registry (`src/game/data/deaths.ts`). Each entry has an id, a name, a joke line, the android's "learned" log line, Rook's hint, a star rating and a **trigger predicate** over the death event. The first match wins, and specific combinations are checked before the general causes they refine.
-- A death is awarded once. Later repeats only add to its repeat count. A death that matches nothing still counts as an attempt, and Rook says it doesn't count.
+- Deaths are a hand-written registry (`src/game/data/deaths.ts`). Each entry has an id, a name, a joke line, the inspector's note, the verdict it was closed with, Rook's hint, a star rating and a **trigger predicate** over the death event. The first match wins, and specific combinations are checked before the general causes they refine.
+- A death is awarded once. Later repeats only add to its repeat count. A death that matches nothing still counts as a run and is filed as *Not Reproducible*.
 - Locked slots show Rook's hint. Slots that need old bodies say so.
-- The board has **25 deaths** plus the twist's #26. Every one has a test (see `DEVELOPMENT_STATUS.md`).
-- Some deaths leave a body with a property: Mind the Gap and Vending Machine Revenge leave **flattened** bodies, Overclocked and Stairway to Heaven **charged**, Crane Game **magnetized**, Wound Too Tight **spring-loaded** and Full of Hot Air **inflated**. A compactor cube never keeps a property.
+- The board has **25 deaths**. Every one has a test (see `DEVELOPMENT_STATUS.md`).
+- Some deaths leave a body with a property: Mind the Gap and Vending Dispute leave **flattened** bodies, Overclocked and Career Ladder **charged**, Crane Game **magnetized**, Wound Too Tight **spring-loaded** and Full of Hot Air **inflated**. A compactor cube never keeps a property.
 
 | # | Death | How it happens in the block | Needs bodies? |
 | --- | --- | --- | --- |
-| 1 | **Gravity Research** | Any fall of 7.5 tiles or more, for example off the fire escape landing or the antenna | |
+| 1 | **Gravity Compliance** | Any fall of 7.5 tiles or more, for example off the fire escape landing or the antenna | |
 | 2 | **Mind the Gap** | Be in the tram's path on the west street while it moves. It first arrives after about 5 s, waits 4 s at the stop, and comes back about every 18 s. You can stand on its roof while it waits. | |
-| 3 | **Compacted** | Be in Bas's compactor pit when it slams (about every 10 s, or sooner if you press its button with E) | |
+| 3 | **Reduced Footprint** | Be in Bas's compactor pit when it slams (about every 10 s, or sooner if you press its button with E) | |
 | 4 | **Deep Fried** | Fall into the fryer on Pell's cart. Jumping beside the cart, or walking off the dumpster lid, does it. | |
 | 5 | **Not Waterproof** | Walk into the canal on the west street | |
-| 6 | **Vending Machine Revenge** | Shake the vending machine with E four times. It tips towards you. | |
+| 6 | **Vending Dispute** | Shake the vending machine with E four times. It tips towards you. | |
 | 7 | **Overclocked** | E at the power strip outside the building's east door | |
-| 8 | **Solar Flair** | Stand in the mirrors' focus on top of the scrap pile for about 1.7 s | |
+| 8 | **Burnout** | Stand in the mirrors' focus on top of the scrap pile for about 1.7 s | |
 | 9 | **Crane Game** | Stand under the magnet crane's pickup spot. It lifts you and drops you over the scrap pile. Falls of 3.5 tiles or more after a magnet ride are fatal. | |
-| 10 | **Rusted Through** | Stand under Juniper's drip on the roof for 4 s | |
+| 10 | **Long-Term Support** | Stand under Juniper's drip on the roof for 4 s | |
 | 11 | **Crushed by Kindness** | Leave a crate at Pell's cart while you're near her. She gives you all of her bowls. | |
-| 12 | **Pigeon Rapture** | Get crumbs from Pell, scatter them outdoors with E and don't move for 1.5 s. Moving scares them off. They can't reach you indoors. | |
-| 13 | **Clothesline Express** | E at the washing line's end by the roof's west parapet. You zip down into the tram stop sign. | |
-| 14 | **Self-Inflicted** | A body landing on you at 11 tiles/s or more, for example one you threw straight up with Up + Q | ✓ |
-| 15 | **Two for One** | Be compacted while carrying an old body | ✓ |
-| 16 | **Stairway to Heaven** | Reach up into the power line over the street. It's out of reach from every ledge. A tower of four upright bodies on the dumpster lid does it. Falling past it from above doesn't count, and neither do the pigeons. | ✓ |
-| 17 | **Group Hug** | Three bodies land on you within half a second | ✓ |
-| 18 | **Bored to Death** *(secret)* | Stand still with no input for 3 minutes | |
-| 19 | **Died of Embarrassment** *(secret, bonus)* | Die outdoors where all four neighbours can see. That's just right of Pell's cart. It's awarded alongside the main death. | |
-| 20 | **Tried Being a Plant** *(secret)* | E at Juniper's planter. You stay put until she waters you. | |
+| 12 | **Duck Acquisition** | Get crumbs from Pell, scatter them outdoors with E and don't move for 1.5 s. Moving scares them off. They can't reach you indoors. | |
+| 13 | **Fast Track** | E at the washing line's end by the roof's west parapet. You zip down into the tram stop sign. | |
+| 14 | **Self-Assessment** | A body landing on you at 11 tiles/s or more, for example one you threw straight up with Up + Q | ✓ |
+| 15 | **Batch Processing** | Be compacted while carrying an old body | ✓ |
+| 16 | **Career Ladder** | Reach up into the power line over the street. It's out of reach from every ledge. A tower of four upright bodies on the dumpster lid does it. Falling past it from above doesn't count, and neither do the ducks. | ✓ |
+| 17 | **Team Building** | Three bodies land on you within half a second | ✓ |
+| 18 | **Idle Timeout** *(secret)* | Stand still with no input for 3 minutes | |
+| 19 | **Stakeholder Demo** *(secret, bonus)* | Die outdoors where all four neighbours can see. That's just right of Pell's cart. It's awarded alongside the main death. | |
+| 20 | **Put Down Roots** *(secret)* | E at Juniper's planter. You stay put until she waters you. | |
 | 21 | **Wound Too Tight** | E at your own service station in the flat. Leaves a spring-loaded body. | |
-| 22 | **Overshot** | A fatal fall after a spring launch: hold jump on a spring (about 7.75 tiles up) and miss it on the way down | ✓ |
+| 22 | **Exceeded Targets** | A fatal fall after a spring launch: hold jump on a spring (about 7.75 tiles up) and miss it on the way down | ✓ |
 | 23 | **Return to Sender** | A body thrown up by a spring lands on you at 11 tiles/s or more | ✓ |
 | 24 | **Full of Hot Air** | E at Bas's tyre pump in the loft. Leaves an inflated body. | |
-| 25 | **Weather Balloon** | Carried off the top of the sky, for example holding an inflated body in the running yard fan's updraft, or a boosted spring from the top of the antenna | ✓ |
-| 26 | **Died Laughing** *(twist)* | Read the paper Rook pins to the Death Board after the twist. Not an attempt. | |
+| 25 | **Moved to the Cloud** | Carried off the top of the sky, for example holding an inflated body in the running yard fan's updraft, or a boosted spring from the top of the antenna | ✓ |
 
 ## Body properties
 
@@ -149,18 +148,16 @@ A corpse can carry one property (`src/game/data/traits.ts`). Every rule below ap
 **The twist**
 
 1. After **12 unique deaths**, the replicator runs low on feedstock. The top bar warns, a red light blinks on the pod, and Bas says so.
-2. The next death has no ding. The screen goes dark for 7 s while the neighbours' voices rebuild the android from their own things. Pell gives a pot-lid cheek, Rook a toy arm, Juniper a sprouting shoulder. These parts stay on every copy afterwards.
-3. Rook pins the other half of the paper to the Death Board. Reading it shows **ONLY HUMANS DIE LAUGHING**, awards #21 Died Laughing, starts a rooftop party and puts the top bar's "Human" status at "provisionally". Play continues, and the neighbours' lines change.
+2. The next death has no ding. The screen goes dark for 7 s while the neighbours' voices rebuild the robot from their own things. Pell gives a pot-lid cheek, Rook a toy arm, Juniper a sprouting shoulder. These parts stay on every copy afterwards.
+3. You come back rebuilt, and the top bar's "Sign-off" goes from *pending* to *under review*. The board gains record **#000**, already closed and filed eleven years before you were installed. It can be read but not earned, and nothing explains it. Play continues, and the neighbours' lines change.
 
 Saving during the dark resumes as "feedstock low", so the twist is never skipped.
 
 **Saving**
 
-Progress saves in the browser (save version 2): the attempt count, the board, every body and prop with its property and whether it is stuck, discovered properties, one-off remarks already made, talk counts, crumbs and twist state. Version 1 saves still load, with plain bodies. A body whose saved box overlaps a wall slightly is nudged to the nearest free spot; one buried deeper is dropped. Saved stuck magnets are re-checked on load: one that no longer touches scrap metal, directly or through a chain of stuck magnets, lets go and falls. It saves on each death, respawn and twist step, every 5 s, and when the page is hidden or closed. **Start over…** in the pause menu erases it after a confirmation.
+Progress saves in the browser (save version 2): the attempt count, the board, every body and prop with its property and whether it is stuck, discovered properties, one-off remarks already made, talk counts, crumbs and twist state. Version 1 saves still load, with plain bodies. Entries for deaths that no longer exist, such as the old *Died Laughing*, are ignored. A body whose saved box overlaps a wall slightly is nudged to the nearest free spot; one buried deeper is dropped. Saved stuck magnets are re-checked on load: one that no longer touches scrap metal, directly or through a chain of stuck magnets, lets go and falls. It saves on each death, respawn and twist step, every 5 s, and when the page is hidden or closed. **Start over…** in the pause menu erases it after a confirmation.
 
 **Copy playtest notes** in the pause menu copies a plain-text log of the session since the page opened: play time (paused time is not simulated, so not counted), deaths and new discoveries with their times, the first body of each property, the first spring bounce and magnet stick, powering the freight lift and the yard fan, reaching Bas's loft and the twist, plus which of the spring, lift, fan and loft milestones were not reached. The log is not saved, so a reload starts a new one. If the browser blocks copying, the notes appear in a box to select.
-
-**Skins** are presentation only. Changing one never touches the simulation, and the choice is stored apart from the save, so starting over keeps it.
 
 ## Edge cases
 
@@ -171,4 +168,4 @@ Progress saves in the browser (save version 2): the attempt count, the board, ev
 
 ## Source reference
 
-The simulation rules are in [src/game/](../src/game/). The [death registry](../src/game/data/deaths.ts) defines the board entries and their trigger conditions.
+The simulation rules are in [src/game/](../src/game/). The [death registry](../src/game/data/deaths.ts) defines the board entries and their trigger conditions. Some internal ids keep older names: the ducks are `pigeons` in code and in saves.

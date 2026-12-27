@@ -270,7 +270,7 @@ export function updateBodies(g: Game) {
       p.bonks.push({ tick: g.ticks, kind: b.kind === "corpse" ? "corpse" : "prop", speed, launched: !!b.launched });
       emit(g, { type: "bonk" });
       if (b.launched && speed < BONK_SPEED && firstTime(g, "sender"))
-        emit(g, { type: "speech", who: "you", text: "It came back! Faster next time, and it might really count." });
+        emit(g, { type: "speech", who: "you", text: "It came back. Any faster and it would have been a finding." });
     }
   }
   const held = heldBody(g);

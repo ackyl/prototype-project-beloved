@@ -2,12 +2,37 @@
 
 ## Current build
 
-**v0.3, Every Death Leaves a Tool** now has a [solarpunk visual pass](VISUAL_DIRECTION.md). The authored level, all five body properties, simulation rules and version 2 saves are unchanged.
+**v0.3, Every Death Leaves a Tool**, now has one [visual style](VISUAL_DIRECTION.md) and a quality assurance premise with an [undisclosed secret](GAME_DESIGN.md#the-secret). The authored level, movement, five body properties, death triggers and version 2 saves are unchanged. Entries below this one describe the build as it was at the time.
+
+### One style and a new premise, December 27, 2026
+
+**Changed**
+
+- Removed all four skins, the skin picker, the V key and the saved skin choice. Redrew the world, machines, neighbours, inspector, bodies, menu, guide and favicon in one ink-and-dapple forest style.
+- Rewrote every line: 25 defect reports with notes and a verdict, neighbours, prompts, guide, board and playtest notes. The Death Board is now the Defect Board.
+- Replaced the ending. The rebuild stays. The torn paper, Died Laughing, the confirmed-human status and the party are gone, and the board gains record #000 instead. Old saves load, and a saved Died Laughing entry is ignored.
+- Replaced the fonts with Londrina Solid, Overlock and Courier Prime. Replaced the music with *Regression Waltz*, rendered by `tools/score.mjs`, and retuned the effects.
+- Speech bubbles stay inside the screen. On phones, a new-property report is shorter so the Use button no longer covers it.
+
+**Checked**
+
+- TypeScript, all 147 Vitest checks in 11 files and the production build pass. The bundle is 394 kB, 135 kB compressed, down from 508 kB and 177 kB, and no longer triggers Vite's size notice.
+- Production build at 1280 × 720 with key events: clocked in, drowned in the canal, reloaded, and resumed with the count and body kept. No console errors, failed requests or outside requests.
+- Development build at 1280 × 720: every area, the five body types, cube, flat and upside-down bodies, the ducks, the planter, climbing, the zip line, carrying, dialogue, reports, the board with record #000, and the rebuild from a prepared state.
+- Emulated touch at 844 × 390: joystick, Jump, Use, dialogue, reports and both guide pages. At 390 × 844 the rotate prompt appears and the simulation stops, and it runs again in landscape.
+- Frames held at 8.3 ms, 9.4 ms at worst, over 180 frames standing in the market at 1280 × 720 on a 120 Hz display.
+- The score decodes in the browser and covers its loop. Its join was measured and is no larger than the normal movement of the sound around it.
+
+**Not checked**
+
+- Nobody has listened to the music or effects. They were only measured.
+- The game was not played from a fresh start to the rebuild in a browser. The tests cover that sequence.
+- Reduced motion was not looked at in the new art. Real phones, Safari, Firefox and slower computers were not tried.
 
 ### Four skins and a joystick, December 24, 2026
 
 - Replaced the D-pad with a floating joystick on the left and Use, Grab / Throw and Jump on the right. The view is closer on phones, held thumbs no longer select or zoom the page, and starting on a phone asks for full screen where the browser allows it.
-- Added four [skins](VISUAL_DIRECTION.md#skins) that change at any time from the brush button, V, Pause or the main menu: Midnight Solarpunk (the previous art in a darker teal palette), Clay & Porcelain, Jungle Automaton and Noir Automaton. The level, rules, saves and `src/game/` are unchanged.
+- Added four skins that change at any time from the brush button, V, Pause or the main menu: Midnight Solarpunk (the previous art in a darker teal palette), Clay & Porcelain, Jungle Automaton and Noir Automaton. The level, rules, saves and `src/game/` are unchanged.
 - Passed TypeScript, all 153 Vitest checks in 12 files (five new, for choosing and remembering skins) and the production build. The bundle is 508 kB, 177 kB compressed, which triggers Vite's size notice.
 - Checked in headless Chromium. In all four skins: running, jumping, climbing, carrying, a canal death and reprint, every body type, the twist, the party, the menu, guide, Death Board, death card, the phone layout at 667 × 375 and the rotate prompt. At 844 × 390 with emulated touch, changed skins four times in mid-jump; position, speed and held controls carried on.
 - Frame times held at 16.7 ms while running in every skin at 1280 × 720 and double density. Changing skins cost at most one 33 ms frame.

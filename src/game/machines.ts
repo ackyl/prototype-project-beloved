@@ -215,8 +215,8 @@ export function checkHazards(g: Game, fall: number | null) {
     if (p.launched && fall > 0.5 && firstTime(g, "springLanded")) {
       const rook = g.level.neighbours.find((n) => n.id === "rook");
       if (rook && Math.abs(centerX(p) - rook.x) < 4 && Math.abs(bottom(p) - rook.y) < 0.5)
-        emit(g, { type: "speech", who: "rook", text: "did you just bounce up here off a dead you? that's going in the good notebook." });
-      else emit(g, { type: "speech", who: "you", text: "It works! I'm my own ladder. A bouncy one." });
+        emit(g, { type: "speech", who: "rook", text: "did you just bounce up here off a dead you? that's a workflow. i'm writing it up." });
+      else emit(g, { type: "speech", who: "you", text: "It works. I am standing on the shoulders of me." });
     }
     p.launched = false;
   }
@@ -327,7 +327,7 @@ export function updateCrane(g: Game) {
             b.vy = 0;
             // A ride on the magnet leaves any old body magnetized.
             if (b.kind === "corpse" && setTrait(g, b, "magnet", "crane") && firstTime(g, "craneMagnet"))
-              emit(g, { type: "speech", who: "bas", text: "Crane's magnetized one of you. It'll stick to anything scrap now. Like you stick to my yard." });
+              emit(g, { type: "speech", who: "bas", text: "Crane's magnetized one of you. It'll cling to any scrap going. Reminds me of my marriage." });
           }
         }
         c.cargo = [];

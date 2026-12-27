@@ -61,7 +61,7 @@ export function track(p: Playtest, g: Game, events: readonly GameEvent[], ticks:
         if (e.on) once(p, `power:${e.device}`, `Powered ${DEVICE_NAMES[e.device] ?? e.device}`);
         break;
       case "twist":
-        once(p, `twist:${e.step}`, e.step === 3 ? "Read Rook's paper (the twist)" : `Twist step ${e.step}`);
+        once(p, `twist:${e.step}`, e.step === 2 ? "Rebuilt by the neighbours" : "Feedstock ran low");
         break;
     }
   }

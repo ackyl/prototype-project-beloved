@@ -3,7 +3,9 @@ import { BOARD, deathById, type DeathId } from "./deaths";
 import { TRAITS, type TraitId } from "./traits";
 
 // The four residents. Lines are short and chosen from game state: how many
-// attempts, which deaths, and how far the twist has gone. No dialogue trees.
+// runs, which defects, and whether you have been rebuilt. No dialogue trees.
+// Now and then one of them says slightly too much. The list of those is in
+// docs/GAME_DESIGN.md; keep the two in step.
 export const NEIGHBOURS: Record<NeighbourId, { name: string; short: string }> = {
   pell: { name: "Auntie Pell", short: "Pell" },
   rook: { name: "Rook", short: "Rook" },
@@ -16,7 +18,7 @@ export type TalkState = {
   attempts: number;
   board: Partial<Record<DeathId, { count: number }>>;
   carted: number;
-  /** 0 before the twist, 1 while feedstock is low, 2 after it. */
+  /** The rebuild: 0 before it, 1 while feedstock is low, 2 after it. */
   twist: number;
   /** How many times you have talked to this neighbour. */
   talks: number;
@@ -41,29 +43,29 @@ export function talk(id: NeighbourId, s: TalkState): string {
       if (s.twist === 2)
         return pick(
           [
-            "That cheek was my good pot lid, you know. Suits you better.",
-            "Eat something. I know you can't. Humour me.",
-            "Every one of you has had a bowl from me. Every single one.",
+            "That cheek was my good pot lid. It looks better on you. It did before, too.",
+            "Eat something. I know you can't. Humour me. You used to.",
+            "I made your usual. You don't have a usual. Forget I said that.",
           ],
           s.talks,
         );
-      if (s.twist === 1) return "Bas came by asking for pots. Pots! What would he want with pots?";
+      if (s.twist === 1) return "Bas has been round asking for pots. He only asks for pots when it's bad.";
       if (!s.hasCrumbs && s.talks === 0)
-        return "You look thin, love. Here, crumbs. For the pigeons, not you. Don't let them get ideas.";
+        return "New unit, is it? You look thin. Here, crumbs. They're for the ducks. The ducks are not your friends.";
       if (has(s, "fried") && s.talks % 3 === 1)
-        return "You were in my fryer again. I had to throw out the whole batch. ...Are you hungry?";
+        return "You were in my fryer again. I threw out the batch. Most of the batch. Anyway, lunch is half price.";
       if (s.attempts >= 10 && s.talks % 3 === 2)
-        return `${s.attempts} of you now. I've started setting extra places.`;
+        return `${s.attempts} of you now. I've stopped laying places. It was getting to be a wake.`;
       if (knows(s, "flat") && s.talks % 4 === 1)
-        return "That flat one of you makes a lovely tray. I've been using it. Is that alright? It's alright.";
+        return "That flat one of you makes a lovely tray. I'd ask permission, but you were very dead about it.";
       if (knows(s, "balloon") && s.talks % 4 === 3)
-        return "One of you floated past my cart this morning. I waved. It didn't wave back. Rude, but I fed it anyway.";
+        return "One of you floated past at breakfast. I waved. It had the same expression you've got now.";
       return pick(
         [
-          "Noodles? No? Suit yourself. More for the pigeons.",
-          "My cart could use a hand. Bring me a crate sometime, would you?",
-          "Humans? Dear, we just eat noodles and worry. You'd love it.",
-          "Here, more crumbs. The pigeons have been asking after you.",
+          "Noodles? Suit yourself. You always sit there and say no. ...You've sat there once. Of course you have.",
+          "My cart could use a crate, if you're passing. I'm very grateful to people. It's caused injuries.",
+          "Is it a good job, quality assurance? No, don't answer. I can see your face. It's that bit there.",
+          "More crumbs. The ducks have been asking about you. By serial number.",
         ],
         s.talks,
       );
@@ -71,24 +73,26 @@ export function talk(id: NeighbourId, s: TalkState): string {
       if (s.twist === 2)
         return pick(
           [
-            "i put the other half of the paper on your board. you're welcome.",
-            "you laughed. i've got it written down. that's a five.",
-            "my teacher says the poster was 'too much'. it was not too much.",
+            "there's an entry on your board i didn't write. it's in your handwriting. i'm sure it's fine.",
+            "i asked upstairs about record zero. they asked how i knew there was an upstairs.",
+            "your new arm waved at me this morning. you were asleep. do you sleep?",
           ],
           s.talks,
         );
       const next = BOARD.find((d) => !s.board[d.id] && !d.bonus);
-      if (s.attempts === 0) return "you're the robot that wants to be a person? cool. i'll rate it. go on.";
-      if (!next) return "you've done all of them. i've run out of stars. i'm drawing more.";
+      if (s.attempts === 0) return "you're the new tester. i'm audit. you break, i write it down. neither of us gets paid. go on.";
+      if (!next) return "that's all of them. every defect in the book. nobody's ever finished the book. what the hell do we do now.";
       if (s.traits?.length && s.talks % 4 === 3)
         return s.traits.length >= 5
-          ? "springy, flat, buzzy, clingy, floaty. you've made a whole toolbox out of you. that's either art or a cry for help. five stars."
-          : `you're making stuff out of yourself now. ${s.traits.length} kind${s.traits.length > 1 ? "s" : ""} so far. ${TRAITS[s.traits[s.traits.length - 1]].nickname} is my favourite.`;
+          ? "springy, flat, buzzy, clingy, floaty. you've become a full set of office supplies. five stars."
+          : `you're reusing your own remains now. ${s.traits.length} kind${s.traits.length > 1 ? "s" : ""} so far. ${TRAITS[s.traits[s.traits.length - 1]].nickname} is my favourite. don't tell the others.`;
+      if (s.attempts >= 6 && s.talks % 5 === 4)
+        return "notebook's nearly full. this is volume nine. don't ask about one to eight.";
       return pick(
         [
-          `that's ${found(s)} out of ${BOARD.length}. next one: ${next.hint}`,
-          `i give your last one... hm. needs more flair. try: ${next.hint}`,
-          `my notebook's nearly full of you. ${next.hint}`,
+          `that's ${found(s)} of ${BOARD.length} defects. next on the test plan: ${next.hint}`,
+          `your last report was a bit "robot falls over". try harder: ${next.hint}`,
+          `i don't make the test plan. i don't know who does. ${next.hint}`,
         ],
         s.talks,
       );
@@ -97,28 +101,28 @@ export function talk(id: NeighbourId, s: TalkState): string {
       if (s.twist === 2)
         return pick(
           [
-            "Fed every one of you back into that pod. Waste not.",
-            "Don't look at me like that. Somebody had to do the recycling.",
-            "Your left arm's Rook's toy. Don't tell him it squeaks.",
+            "Every one of you went back in that hopper. Went in easy, too. Like it knew the way.",
+            "Don't look at me like that. Somebody has to do the recycling. Somebody always has.",
+            "That left arm's off a desk toy. Pay grade's about the same.",
           ],
           s.talks,
         );
-      if (s.twist === 1) return "Feedstock's low. I'm out of you, kid. ...Don't do anything daft. Daft-er.";
+      if (s.twist === 1) return "Feedstock's low. I'm out of you. Try not to do anything stupid. ...Stupider.";
       if (s.carted > 0 && s.talks % 2 === 0)
-        return `Carted ${s.carted} of you off already. Keeping the plain ones. The useful ones I leave. I'm not a monster.`;
+        return `I've carted off ${s.carted + 212} of you. ...${s.carted}. I meant ${s.carted}. Long week.`;
       if (s.lift && s.talks % 3 === 1)
-        return "First useful thing you've done round here, running my lift. Well. Technically your corpse did it.";
+        return "First useful thing you've done here, running my lift. Well. Your corpse did it. Give it a raise.";
       if (s.fan && s.talks % 3 === 2)
-        return "Fan's on. Anything light goes straight up. Anything daft goes with it. That's you, that is.";
+        return "Fan's on. Anything light goes straight up. Anything stupid goes with it. That's you, that is.";
       if (knows(s, "magnet") && s.talks % 4 === 3)
-        return "Your magnet one's stuck to my fence again. Leave it. It's holding the fence up.";
+        return "Your magnet one's stuck to my fence again. Leave it. It's the only thing here with any commitment.";
       return pick(
         [
-          "Don't touch the compactor. ...Unless you want to. It's a free country.",
-          "The magnet picks up anything metal. Anything. Just saying.",
-          "Lift to my loft's been dead for years. Runs on a battery. Or anything with enough buzz in it.",
-          "Mirrors are for the solar still. Not for standing in. Probably.",
-          "You again. Which one are you, then? Doesn't matter. Same face.",
+          "Don't touch the compactor. ...Unless it's for work. Then I never saw you.",
+          "The magnet picks up anything metal. I've filed a complaint. It picked that up too.",
+          "Lift to my loft's been dead for years. Runs off a battery, or anything with enough buzz left in it.",
+          "Mirrors are for the solar still. Not for standing in. Last one who stood in it said it was \"quite nice, actually\".",
+          "You again. Which one are you? Doesn't matter. I only do disposal.",
         ],
         s.talks,
       );
@@ -126,21 +130,23 @@ export function talk(id: NeighbourId, s: TalkState): string {
       if (s.twist === 2)
         return pick(
           [
-            "Your shoulder's sprouting. Water it on Tuesdays.",
-            "Everything comes back if you let people help. Even you.",
+            "Your shoulder's sprouting. It took straight away this time.",
+            "Things grow back here. I've never found out what they're growing back from.",
           ],
           s.talks,
         );
-      if (has(s, "rusted") && s.talks % 2 === 1) return "You made lovely compost, by the way. Very rich in iron.";
-      if (knows(s, "spring") && s.talks % 3 === 2) return "Bouncy. Like a seedling in spring. That was a joke. Spring.";
-      if ((s.bodies ?? 0) >= 15 && s.talks % 3 === 0) return `${s.bodies} of you lying about. The block's turning into a garden of you. I've started naming the plots.`;
+      if (has(s, "rusted") && s.talks % 2 === 1) return "You made excellent compost. Very rich in iron. The tomatoes taste of overtime.";
+      if (knows(s, "spring") && s.talks % 3 === 2) return "Bouncy. Like a seedling in spring. That was a joke. It's the only one I get.";
+      if ((s.bodies ?? 0) >= 15 && s.talks % 3 === 0) return `${s.bodies} of you lying about. I've started putting little labels in. They all say the same thing.`;
+      if (s.attempts >= 4 && s.talks % 6 === 5)
+        return "The big tree's older than the block. I counted the rings. There's a serial number in the middle. It's yours.";
       return pick(
         [
-          "Sun's good today. You could photosynthesise, if you really tried.",
-          "Mind the drip. It's for the tomatoes, not for you. Unless you're a tomato.",
-          "The planter's got room for one more, if you're looking to put down roots.",
-          "That washing line goes all the way to the tram stop. Fast way down.",
-          "Every body you leave behind is good for something. Like compost. Or a ladder.",
+          "Sun's good today. They've done it very well.",
+          "Mind the drip. It's for the tomatoes, not you. You'd only rust, and then I'd have to be sad.",
+          "The planter's got room for one more, if you're looking to put down roots. No interview.",
+          "That washing line goes all the way to the tram stop. Fast way down. Nobody's complained. Nobody's been able to.",
+          "Every body you leave is good for something. Compost. A ladder. A warning.",
         ],
         s.talks,
       );
@@ -148,10 +154,10 @@ export function talk(id: NeighbourId, s: TalkState): string {
 }
 
 const TRAIT_REACTIONS: Record<NeighbourId, Partial<Record<TraitId, string>>> = {
-  pell: { flat: "Oh, love. You're all... wide.", balloon: "Don't float off! Take a bowl with you.", charged: "You're humming, dear. Is that normal?" },
-  rook: { spring: "boing. that one's going in the good notebook.", magnet: "clingy. four stars.", balloon: "you popped! no wait. you UN-popped." },
-  bas: { magnet: "Now you'll stick to my yard forever. Marvellous.", charged: "Don't leave that one near my battery bay. ...Actually, do.", flat: "Flat. Stacks better, at least." },
-  juniper: { spring: "Bouncy. Like a seedling in spring.", balloon: "Light as a dandelion clock.", charged: "Lovely glow. Keep it off the tomatoes." },
+  pell: { flat: "Oh, love. You're all... admin.", balloon: "Don't float off! Take a bowl with you.", charged: "You're humming, dear. It's the old tune, too." },
+  rook: { spring: "boing. severity: funny.", magnet: "clingy. four stars.", balloon: "you've been inflated. like the budget." },
+  bas: { magnet: "Now you'll stick to my yard forever. Marvellous.", charged: "Don't leave that one near my lift battery. ...Actually, do.", flat: "Flat. Stacks better, at least." },
+  juniper: { spring: "Bouncy. Don't put it near the greenhouse.", balloon: "Light as a dandelion clock. And about as employable.", charged: "Lovely glow. Keep it off the tomatoes." },
 };
 
 /** A neighbour who saw a death says something about it. */
@@ -160,14 +166,14 @@ export function reaction(id: NeighbourId, death: DeathId | null, attempt: number
   if (special && attempt % 2 === 1) return special;
   const name = death ? deathById[death].name : null;
   const lines: Record<NeighbourId, string[]> = {
-    pell: ["Oh, sweetheart.", "Not again, love.", "I'll put the kettle on.", "That one looked like it hurt. Did it hurt?"],
+    pell: ["Oh, sweetheart.", "Not over the food, love.", "I'll put the kettle on. For me.", "That one looked like it hurt. Did you put that in the report?"],
     rook: [
-      name ? `${name.toLowerCase()}. writing that down.` : "boring. doesn't count.",
-      "needs more flair.",
+      name ? `${name.toLowerCase()}. severity: fatal. priority: low.` : "not reproducible. doesn't count.",
+      "closed as expected behaviour.",
       "ooh. that's going on the board.",
     ],
-    bas: ["That's coming out of your deposit.", "I'll get the cart.", "Mind the paintwork."],
-    juniper: ["Back to the earth. Well, the pavement.", "Circle of life.", "You'll grow back."],
+    bas: ["That's coming out of your deposit.", "I'll get the cart.", "Hell's sake. Mind the paintwork."],
+    juniper: ["Back to the earth. Well, the pavement.", "Mulch.", "You'll grow back. You do."],
   };
   return lines[id][attempt % lines[id].length];
 }

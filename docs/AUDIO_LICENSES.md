@@ -4,7 +4,7 @@
 
 The game's sound effects are synthesized in [sound.ts](../src/game/sound.ts) using Web Audio.
 
-**Garden Steps** is an original instrumental loop composed and synthesized for Project Beloved. It uses soft electric keys, bell tones, a warm pad and brushed percussion at 94 BPM. It contains no third-party samples. The recording is bundled at [public/audio/garden-steps.mp3](../public/audio/garden-steps.mp3).
+**Regression Waltz** is an original instrumental loop composed and synthesized for Project Beloved: a slow waltz for kalimba, glass bells, ocarina, a tuba-like bass and a warm pad, at 76 BPM, with the drift of a worn tape. It contains no third-party samples. [tools/score.mjs](../tools/score.mjs) renders it from code to [public/audio/regression-waltz.mp3](../public/audio/regression-waltz.mp3). It replaced *Garden Steps*, which remains in git history at commit `289fbc6`.
 
 ## Adding licensed audio
 

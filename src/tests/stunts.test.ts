@@ -76,7 +76,7 @@ describe("interactions", () => {
     expect(g.compactor!.phase).toBe("warning");
   });
 
-  it("the Death Board opens from the corkboard", () => {
+  it("the Defect Board opens from the corkboard", () => {
     const g = at(34.5, STREET);
     drainEvents(g);
     use(g);
@@ -135,7 +135,7 @@ describe("zones and machines", () => {
     expect(untilDead(g, 200).id).toBe("kindness");
   });
 
-  it("crumbs, then standing still outdoors: Pigeon Rapture", () => {
+  it("crumbs, then standing still outdoors: Duck Acquisition", () => {
     const g = at(57.4, STREET);
     use(g);
     expect(g.player.crumbs).toBe(true);

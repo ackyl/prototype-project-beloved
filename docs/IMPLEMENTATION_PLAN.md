@@ -2,9 +2,9 @@
 
 ## Objective
 
-**Goal:** a playable solarpunk block where an android's deaths leave tools for platforming and discoveries. The current slice has 25 authored deaths, persistent bodies, four neighbours and a story reveal.
+**Goal:** a playable block in a giant forest where a quality assurance robot's deaths leave tools for platforming and discoveries. The current slice has 25 authored deaths, persistent bodies, four neighbours and an unexplained story underneath.
 
-The original desktop milestones below established the first 20 deaths. Later work added five body properties, landscape touch controls, solarpunk art and the current menu and soundtrack.
+The original desktop milestones below established the first 20 deaths. Later work added five body properties, landscape touch controls, and several complete redraws. The chunks keep the names used at the time: the Death Board is now the Defect Board, and the paper, the Died Laughing card and the party in Chunk 4 have been removed.
 
 ## Milestones
 
@@ -39,9 +39,9 @@ The feedstock and twist sequence, the permanent mismatched parts, the Died Laugh
 Evolve dying into making tools. A data-driven property system for corpses (spring-loaded, flattened, charged, magnetized, inflated) with universal rules; machines that apply properties to any body; energy sockets driving Bas's freight lift and the yard fan; small map additions (Bas's loft, the crow's nest, the rusted fire escape, scrap-metal surfaces); five new deaths built on the properties; the Useful bodies shelf; feedback, neighbour lines, save version 2 and recovery for stranded bodies.
 **Tests:** each property works in more than one place; at least three places have several solutions; combinations (spring launching a magnet, balloon in an updraft, carpet riding the fan) emerge from the rules; saves round-trip and old saves load; random play never pushes a body into a wall.
 
-**Solarpunk presentation and release**
+**Presentation passes**
 
-The first solarpunk pass brought a new environment, a ceramic android and a discovery HUD. The vector pass redrew everything in code as a magical forest neighborhood and gave the android a jointed skeleton. Landscape play opens from an illustrated menu, and Start launches the original Garden Steps loop. See [Development status](DEVELOPMENT_STATUS.md) for checks.
+The first solarpunk pass brought a new environment, a ceramic android and a discovery HUD. The vector pass redrew everything in code as a magical forest neighborhood and gave the android a jointed skeleton. A third pass tried four switchable skins. The fourth replaced all of them with one style, the giant forest, and rewrote the story, text, fonts and music around quality assurance. See [Development status](DEVELOPMENT_STATUS.md) for checks.
 
 ## Acceptance checks
 
@@ -55,5 +55,7 @@ The first solarpunk pass brought a new environment, a ceramic android and a disc
 ## Next steps
 
 **Copy playtest notes** in the pause menu records the first spring, the lift and fan, the loft and each discovery with times, to support this. Playtest whether people find and use the first spring without help, whether they carry a charged body to the yard on their own, how long reaching the loft takes, and whether they discover combinations nobody wrote down. Tune from that before adding properties or places.
+
+**The secret.** The clues are in place and the answer is not. Decide what is really going on before adding more of them, using the ledger in [Game design](GAME_DESIGN.md#the-secret).
 
 **Deferred ideas:** a horizontal fan; gates or doors on sockets; magnetized bodies pulling metal props; a charged body that stops working in water; properties on props such as bouncy tyres; animated shelf sprites.

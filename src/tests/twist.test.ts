@@ -5,8 +5,7 @@ import { kill, uniqueDeaths } from "../game/death";
 import { TWIST_AT, TWIST_DARK_TICKS } from "../game/balance";
 import type { Cause } from "../game/data/deaths";
 import { erase, load, restore, save, serialize, SAVE_KEY, type Store } from "../game/save";
-import { holdUntil, run } from "./helpers";
-import { centerX } from "../game/physics";
+import { run } from "./helpers";
 
 const causes: Cause[] = ["fall", "tram", "compactor", "fryer", "canal", "vending", "power", "solar", "drip", "kindness", "pigeons", "zipline", "powerline", "bored", "planted"];
 const untilAlive = (g: Game) => {
@@ -20,7 +19,7 @@ function dieUnique(g: Game, n: number) {
   }
 }
 
-describe("the twist", () => {
+describe("the rebuild", () => {
   it("runs low on feedstock after the threshold, goes dark on the next death, and rebuilds you", () => {
     const g = createGame();
     dieUnique(g, TWIST_AT - 1);
@@ -43,24 +42,6 @@ describe("the twist", () => {
     expect(g.rebuilt).toBe(true);
   });
 
-  it("reading Rook's paper awards Died Laughing once, without counting an attempt", () => {
-    const g = createGame({ ...buildBlock(), spawn: { x: 33.6, y: STREET } });
-    g.twist = 2;
-    const attempts = g.attempts;
-    command(g, { type: "interact" });
-    tick(g);
-    expect(g.board.laughing).toEqual({ count: 1, first: attempts });
-    expect(g.attempts).toBe(attempts);
-    expect(g.party).toBeGreaterThan(0);
-    const events = drainEvents(g);
-    expect(events.some((e) => e.type === "death" && e.id === "laughing")).toBe(true);
-    command(g, { type: "interact" });
-    tick(g);
-    expect(drainEvents(g).some((e) => e.type === "openBoard")).toBe(true);
-    run(g, 600);
-    expect(g.phase).toBe("alive");
-  });
-
   it("does not trigger twice, and the game carries on after", () => {
     const g = createGame();
     g.twist = 2;
@@ -70,12 +51,17 @@ describe("the twist", () => {
     expect(g.phase).toBe("alive");
   });
 
-  it("the paper is just the Death Board before the twist", () => {
-    const g = createGame({ ...buildBlock(), spawn: { x: 33.6, y: STREET } });
-    holdUntil(g, "right", (g) => centerX(g.player) >= 34, 60);
-    command(g, { type: "interact" });
-    tick(g);
-    expect(g.board.laughing).toBeUndefined();
+  it("always opens the board, before and after, and never explains itself", () => {
+    for (const twist of [0, 2]) {
+      const g = createGame({ ...buildBlock(), spawn: { x: 33.6, y: STREET } });
+      g.twist = twist;
+      command(g, { type: "interact" });
+      tick(g);
+      const events = drainEvents(g);
+      expect(events.some((e) => e.type === "openBoard")).toBe(true);
+      expect(events.some((e) => e.type === "death")).toBe(false);
+      expect(g.attempts).toBe(0);
+    }
   });
 });
 
@@ -122,6 +108,8 @@ describe("saving", () => {
     data.bodies.push({ kind: "crate", x: 30, y: 31 }); // inside the street
     data.bodies.push({ kind: "corpse", x: 30, y: 20, pose: "sideways" as never });
     (data.board as Record<string, unknown>).madeUp = { count: 1, first: 1 };
+    // Saves from before the quality assurance rewrite can hold this one.
+    (data.board as Record<string, unknown>).laughing = { count: 1, first: 14 };
     const g = restore(data)!;
     expect(g.bodies).toHaveLength(createGame().bodies.length);
     expect(Object.keys(g.board)).toEqual([]);

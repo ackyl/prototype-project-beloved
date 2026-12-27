@@ -4,7 +4,7 @@
 
 - React and React DOM, strict TypeScript, Vite with the official React plugin, plain CSS, Vitest and an npm lockfile. The build is a static `dist/` suitable for Vercel.
 - No backend, router, accounts, external services, game engine or physics library. Add a dependency only when a measured need justifies it.
-- **Canvas 2D for the world:** scenery, the rigged android, corpses, effects and camera. **React DOM for the shell:** top bar, death card, Death Board, speech bubbles, pause menu and touch controls.
+- **Canvas 2D for the world:** scenery, the rigged robot, corpses, effects and camera. **React DOM for the shell:** top bar, death card, Defect Board, speech bubbles, pause menu and touch controls.
 
 ## Repository layout
 
@@ -15,15 +15,13 @@ src/
     App.tsx            main menu, top bar, input, events, save, dialogs, speech bubbles
     GameCanvas.tsx     fixed-step loop and canvas sizing
     DeathCard.tsx      the card after each death
-    DeathBoard.tsx     the board overlay (Tab), with the Useful bodies shelf
+    DeathBoard.tsx     the board overlay (Tab), with the Reusable remains shelf and record #000
     BodySprite.tsx     a transformed body drawn with the world's art
     SceneArt.tsx       live canvas illustration for the menu and guide
     HowToPlay.tsx       illustrated guide available from Pause
     TouchControls.tsx  floating joystick and action buttons
     useTouch.ts        decides when the touch layout is on
-    SkinPicker.tsx     the four skins, on the menu and in Pause
-    Portrait.tsx       the current hero, small
-    useSkin.ts         the skin as React state, and as data-skin on the page
+    Portrait.tsx       the inspector, small
     Icon.tsx
   game/              simulation, free of React and DOM (except sound.ts)
     balance.ts         tunables
@@ -37,44 +35,35 @@ src/
     devices.ts         energy sockets, Bas's lift, the yard fan's updraft
     death.ts           kill, corpses, the cap, respawn, watchers
     machines.ts        tram, compactor, crane, vending machine, zones, bonks, falls
-    stunts.ts          zip line, planter, pigeons, solar, drip, power line, boredom, kindness
+    stunts.ts          zip line, planter, ducks, solar, drip, power line, boredom, kindness
     interact.ts        E targets and prompts
-    twist.ts           feedstock, the dark, the paper, the party
+    twist.ts           feedstock, the dark and the rebuild
     save.ts            versioned local save with validation
     sound.ts           Web Audio cues, looping score and shared mute preference
-    data/deaths.ts     the Death Board registry, including the property each death leaves
+    data/deaths.ts     the Defect Board registry, including the property each death leaves
     data/traits.ts     the five body properties and their physical parameters
-    data/neighbours.ts state-keyed lines and reactions
+    data/neighbours.ts state-keyed lines, reactions and clues
     level/level.ts     tile legend, Level type, parser and builder
     level/block.ts     the authored block: tiles, props, decor, zones, machines, neighbours
   rendering/
-    vector.ts          drawing kit: palette, shapes, glows, world scale
+    vector.ts          drawing kit: palette, ink outlines, shapes, glows, world scale
     rig.ts             the skeleton: bones, poses, forward and inverse kinematics, clips
-    animator.ts        picks and blends clips, plus springs, scarf, loose arm and printing
+    animator.ts        picks and blends clips, plus springs, helmet ribbon, loose arm and printing
     robot.ts           draws a pose, the lost limbs and the five transformed bodies
     loose.ts           limbs and bolts that came off (for show, never saved)
     layers.ts          caches still scenery in screen-resolution cells
-    scenery.ts         sky, four parallax backdrops and the still block
-    terrain.ts         rock, moss, roots, platforms and interiors
-    flora.ts           trees, mushrooms, solar flowers and vines
+    scenery.ts         sky, four parallax forest layers and the still block
+    terrain.ts         street, slate walls, platforms and night rooms
+    flora.ts           dappled trees, horns, coral trees, plants and the duck
     decor.ts           street furniture and neighbours' things
     machinery.ts       replicator, tram, compactor, crane, lift, fan, loose props
     neighbours.ts      the four residents
-    drawWorld.ts       camera, draw order and the change of skin
-    skins/
-      index.ts           which skin is on, and remembering it
-      skin.ts            what a skin must provide
-      solarpunk.ts       wraps the art above
-      porcelain.ts, jungle.ts, noir.ts
-      clay.ts            the clay creature
-      walker.ts          the four-legged automaton shared by jungle and noir
-      stage.ts           lays a skin's surfaces over the level
-      fittings.ts        machines and props built from a skin's materials
-      kit.ts             grain, felt, clay and glaze textures
+    drawWorld.ts       camera and draw order
   styles/main.css      layout, and colors as variables
-  styles/menu.css
-  styles/skins.css     each skin's values for those variables
+  styles/menu.css      the main menu
   tests/
+tools/
+  score.mjs          renders the music to public/audio (needs ffmpeg, not part of the build)
 ```
 
 ## Simulation and state
@@ -111,15 +100,15 @@ src/
 
 ## Presentation and input
 
-The main menu shows a staged corner of the block, drawn live by `SceneArt`, and a quick how-to. Start enters the block with the saved game if one exists. Keyboard and touch feed the same movement and action commands. The joystick on the left supplies directions, and the buttons on the right supply Use, Grab / Throw and Jump. The longer illustrated guide is available from Pause.
+The main menu shows a staged corner of the block, drawn live by `SceneArt`, and a quick how-to. Clock in enters the block with the saved game if one exists. Keyboard and touch feed the same movement and action commands. The joystick on the left supplies directions, and the buttons on the right supply Use, Grab / Throw and Jump. The longer illustrated guide is available from Pause.
 
 - Visible focus, labelled buttons, reduced-motion support (no wobble, sway or screen shake), and Esc to pause from anywhere.
-- Start unlocks Web Audio and starts the local score if audio is enabled. Music and cues share the speaker toggle and suspend in portrait or when the page loses focus.
+- Clock in unlocks Web Audio and starts the local score if audio is enabled. Music and cues share the speaker toggle and suspend in portrait or when the page loses focus.
 - Death cards are announced through a polite live region.
+- **Score.** The MP3 carries a little extra audio at each end, and `LOOP` in `sound.ts` loops only the 32 bars between, so the join is seamless whatever padding the encoder adds. Change `LOOP` when `tools/score.mjs` changes length or tempo.
 - **Canvas.** Each tile spans 16 world units. GameCanvas draws at device resolution, up to 2880 pixels wide, and shows 280 units vertically on desktop and 196 on short screens. There are no world images to load.
 - **Scenery.** Still scenery is painted once into 512-pixel cells as they come into view, with one cell ahead of the camera per frame. Machines, bodies, neighbours, lights and effects are drawn every frame. The DOM positions dialogue using the shared camera in world units.
 - **Rig.** A pose is a set of joint angles. `rig.ts` turns a pose into bone positions, and inverse kinematics puts the feet where a clip asks. Stride phase follows distance travelled and the hips sink to suit the stride, so a planted foot stays still on the ground. The animator reads the simulation and never writes to it.
-- **Skins.** `drawWorld` and `Animator` paint through the current `Skin` and never name one. A skin supplies the backdrop, machines, props, neighbours, bodies, hero and a set of tones; it receives game state and must not change it. After a change, the old skin keeps playing while the new backdrop is painted for about 5 ms a frame, then a circle opens from the player. Reduced motion skips the circle. To add a skin, implement `Skin`, list it in `skins/index.ts` and add its colors to `skins.css`.
 - Development builds expose the live game as `window.__beloved` for console inspection. Production builds do not.
 
 ## Verification

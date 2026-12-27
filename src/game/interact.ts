@@ -6,7 +6,6 @@ import { runCompactor, runCrane } from "./machines";
 import { bottom, centerX } from "./physics";
 import { emit, firstTime, type Body, type Game } from "./state";
 import { heldBody } from "./props";
-import { readPaper } from "./twist";
 import { fetchStrays, isStray, setTrait } from "./traits";
 import { TRAITS, type TraitId } from "./data/traits";
 
@@ -79,7 +78,7 @@ export function prompt(g: Game): string | null {
     case "compactorButton":
       return g.compactor?.phase === "idle" ? "Run the compactor" : null;
     case "deathBoard":
-      return g.twist === 2 && !g.board.laughing ? "Read the paper Rook pinned up" : "Read the Death Board";
+      return "Read the Defect Board";
     case "neighbour":
       return `Talk to ${NEIGHBOURS[t.id as NeighbourId].name}`;
     case "crumbs":
@@ -116,7 +115,7 @@ export function interact(g: Game) {
     case "serviceStation": {
       const held = heldBody(g);
       if (held && held.kind !== "corpse") {
-        say(g, "you", `That's a ${held.kind}. It has no knees. I checked.`);
+        say(g, "you", `That's a ${held.kind}. It has no knees. I checked. Twice, on the record.`);
         return;
       }
       if (transformHeld(g, "spring", "serviceStation")) return;
@@ -127,7 +126,7 @@ export function interact(g: Game) {
     case "inflator": {
       const held = heldBody(g);
       if (held && held.kind !== "corpse") {
-        say(g, "you", held.kind === "tire" ? "It's already a tyre. That's the whole point of it." : "It won't hold air. It's not a very good balloon.");
+        say(g, "you", held.kind === "tire" ? "It's already a tyre. At least one of us knows what it's for." : "It won't hold air. Not everyone is management material.");
         return;
       }
       if (transformHeld(g, "balloon", "inflator")) return;
@@ -138,7 +137,7 @@ export function interact(g: Game) {
     case "craneLever":
       if (runCrane(g)) {
         emit(g, { type: "interact", label: "lever" });
-        if (firstTime(g, "lever")) say(g, "bas", "Oi! Get out of my crow's nest! ...Nice view, isn't it.");
+        if (firstTime(g, "lever")) say(g, "bas", "Oi! Get out of my crow's nest! ...Nice view. Don't look at the horizon too long, it peels.");
       }
       return;
     case "planter": {
@@ -149,7 +148,7 @@ export function interact(g: Game) {
       p.y = t.y - p.h + 0.35;
       p.vx = 0;
       p.vy = 0;
-      say(g, "juniper", "Oh! A new seedling. I'll fetch the watering can.");
+      say(g, "juniper", "Oh. You're back in the planter. I'll fetch the can.");
       return;
     }
     case "zipline":
@@ -157,13 +156,13 @@ export function interact(g: Game) {
       p.vx = 0;
       p.vy = 0;
       p.climbing = false;
-      say(g, "you", "Wheee—");
+      say(g, "you", "This is within the test pl—");
       return;
     case "compactorButton":
-      if (runCompactor(g)) say(g, "bas", "Oi! Who pressed that?");
+      if (runCompactor(g)) say(g, "bas", "Oi! Who signed that off?");
       return;
     case "deathBoard":
-      if (!readPaper(g)) emit(g, { type: "openBoard" });
+      emit(g, { type: "openBoard" });
       return;
     case "neighbour": {
       const id = t.id as NeighbourId;
@@ -190,12 +189,12 @@ export function interact(g: Game) {
     }
     case "crumbs":
       if (!outdoors(g)) {
-        say(g, "you", "The pigeons can't get in here. Better go outside.");
+        say(g, "you", "The ducks can't get in here. They've tried. Better go outside.");
         return;
       }
       p.crumbs = false;
       p.pigeons = 1;
-      say(g, "you", "Here, pigeons. Here, community.");
+      say(g, "you", "Here, ducks. I have read about teamwork.");
       return;
   }
 }
@@ -208,7 +207,7 @@ function transformHeld(g: Game, trait: TraitId, source: string) {
   const body: Body | null = heldCorpse(g);
   if (!body) return false;
   if (body.trait === trait) {
-    say(g, "you", `This one's already ${TRAITS[trait].name.toLowerCase()}. Any more and it would be rude.`);
+    say(g, "you", `This one's already ${TRAITS[trait].name.toLowerCase()}. Any more would need a permit.`);
     return true;
   }
   setTrait(g, body, trait, source);
@@ -223,10 +222,10 @@ function fetchOrOffer(g: Game) {
   if (g.ticks - g.fetchOffer <= FETCH_WINDOW) {
     const n = fetchStrays(g, strays);
     g.fetchOffer = -9999;
-    say(g, "bas", n > 1 ? `There. ${n} of you, by the fence. Try to keep your bodies where people can reach them.` : "There. One of you, by the fence. Don't make me climb again.");
+    say(g, "bas", n > 1 ? `There. ${n} of you, by the fence. Try dying at a sensible height.` : "There. One of you, by the fence. My knees are not a renewable resource.");
     return true;
   }
   g.fetchOffer = g.ticks;
-  say(g, "bas", strays.length > 1 ? `${strays.length} of you are stuck up where nobody can reach. Ask again and I'll fetch 'em.` : "One of you is stuck up where nobody can reach. Ask again and I'll fetch it.");
+  say(g, "bas", strays.length > 1 ? `${strays.length} of you are stuck up where nobody can reach. Ask again and I'll fetch 'em down.` : "One of you is stuck up where nobody can reach. Ask again and I'll fetch it.");
   return true;
 }

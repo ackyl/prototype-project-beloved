@@ -28,8 +28,8 @@ export function inUpdraft(g: Game, box: Box) {
 }
 
 const POWER_LINES: Record<string, { who: "bas" | "rook" | "you"; text: string }> = {
-  lift: { who: "bas", text: "Oi, my lift's running. Off a dead you. ...Cleanest power I've had in years." },
-  fan: { who: "bas", text: "Who switched the big fan on? Mind your hat. Mind your everything." },
+  lift: { who: "bas", text: "Oi, my lift's running. Off a dead you. ...Hardest-working one so far." },
+  fan: { who: "bas", text: "Who switched the big fan on? Mind your hat. Mind the sky, too. It's closer than it looks." },
 };
 
 export function updateDevices(g: Game) {

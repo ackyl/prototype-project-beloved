@@ -4,7 +4,7 @@ import { command, createGame, drainEvents, tick, type Game } from "../game/simul
 import { kill } from "../game/death";
 import { bottom, centerX, isFree } from "../game/physics";
 import { CORPSE_CAP, DEATH_TICKS, PRINT_TICKS, SKIP_AFTER } from "../game/balance";
-import { BOARD, classify, deathById, type DeathEvent } from "../game/data/deaths";
+import { BOARD, classify, type DeathEvent } from "../game/data/deaths";
 import { fresh, holdUntil, jump, press, release, run, settle } from "./helpers";
 import { parseLevel } from "../game/level/level";
 
@@ -21,11 +21,11 @@ const untilAlive = (g: Game) => {
 };
 
 describe("the death registry", () => {
-  it("has 25 findable deaths plus the twist, numbered in order", () => {
+  it("has 25 findable deaths, numbered in order and all written up", () => {
     expect(BOARD).toHaveLength(25);
     expect(BOARD.map((d) => d.n)).toEqual(Array.from({ length: 25 }, (_, i) => i + 1));
-    expect(deathById.laughing.n).toBe(26);
-    expect(deathById.laughing.twist).toBe(true);
+    for (const d of BOARD) for (const text of [d.name, d.joke, d.note, d.verdict, d.hint]) expect(text.trim()).not.toBe("");
+    expect(new Set(BOARD.map((d) => d.name)).size).toBe(25);
   });
 
   const base: DeathEvent = { cause: "fall", fall: 9, lifted: null, holdingCorpse: false, bonkKind: null, bonks: 1, watchers: 0, launched: false, bonkLaunched: false };
@@ -41,7 +41,7 @@ describe("the death registry", () => {
 });
 
 describe("dying and replication", () => {
-  it("a long fall is Gravity Research, leaves a body, and prints a fresh copy", () => {
+  it("a long fall is Gravity Compliance, leaves a body, and prints a fresh copy", () => {
     // Walk off the fire escape landing at roof height, past the balcony.
     const g = at(47, 18);
     settle(g, 5);
@@ -188,7 +188,7 @@ describe("block hazards", () => {
     expect(g.phase).toBe("alive");
   });
 
-  it("the compactor: Compacted, then Two for One while holding the old cube", () => {
+  it("the compactor: Reduced Footprint, then Batch Processing while holding the old cube", () => {
     const g = at(90.5, 32);
     expect(untilDead(g).id).toBe("compacted");
     expect(corpses(g)[0].pose).toBe("cube");
@@ -209,7 +209,7 @@ describe("block hazards", () => {
 });
 
 describe("bodies as tools", () => {
-  it("throwing an old body straight up and standing under it is Self-Inflicted", () => {
+  it("throwing an old body straight up and standing under it is a Self-Assessment", () => {
     const g = fresh([], { x: 12, y: 10 });
     kill(g, "fall", { fall: 9 });
     untilAlive(g);
@@ -225,7 +225,7 @@ describe("bodies as tools", () => {
     expect(g.last!.id).toBe("selfInflicted");
   });
 
-  it("three bodies landing at once is a Group Hug", () => {
+  it("three bodies landing at once is Team Building", () => {
     const g = fresh([], { x: 15, y: 10 });
     settle(g, 5);
     const p = g.player;

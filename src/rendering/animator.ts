@@ -1,5 +1,5 @@
 // Turns what the game says about the player into a pose, every tick. Owns the
-// bits that need memory: stride phase, blends, springs, the scarf, and the arm
+// bits that need memory: stride phase, blends, springs, the helmet ribbon, and the arm
 // that comes off when it is hit too hard.
 import { JUMP_SPEED, PIGEON_GATHER_TICKS, PRINT_TICKS, WALK_SPEED } from "../game/balance";
 import { bottom, centerX } from "../game/physics";
@@ -7,9 +7,8 @@ import type { Body, Game } from "../game/state";
 import { fading, LooseParts, type Loose, type PartKind } from "./loose";
 import * as clip from "./rig";
 import { solve, Spring, type Pose } from "./rig";
-import { bodyColors, ivory, partsLost, type Face, type Slack } from "./robot";
-import type { Skin, Stance } from "./skins/skin";
-import { clamp, dot, glow, hash, line, mix, smooth, T, TAU, type Brush, type Point } from "./vector";
+import { bodyColors, drawPart, drawRobot, HAT, partsLost, regalia, type Face, type Slack } from "./robot";
+import { clamp, glow, hash, hue, mix, pen, smooth, T, TAU, twinkle, type Brush, type Point } from "./vector";
 
 /** Falls this long (in tiles) knock an arm off without being fatal. */
 const JOLT = 4.6;
@@ -19,10 +18,9 @@ const THROW = 20;
 const USE = 24;
 const LAND = 13;
 const PICKUP = 9;
-const SCARF = 6;
-const SCARF_LINK = 2.1;
+const RIBBON = 7;
+const LINK = 2.1;
 
-const STANCE: Record<string, Stance> = { ground: "ground", land: "ground", air: "air", climb: "climb", hang: "hang", dangle: "hang", plant: "plant" };
 type Clip = "ground" | "air" | "climb" | "hang" | "dangle" | "plant" | "land";
 /** How fast each clip takes over, as a share of the gap closed per tick. */
 const RATE: Record<Clip, number> = { ground: 0.42, air: 0.34, climb: 0.4, hang: 0.3, dangle: 0.22, plant: 0.16, land: 0.6 };
@@ -40,13 +38,12 @@ export class Animator {
   private sprout = new Spring(0, 0.16, 0.86);
   private headLag = new Spring(0, 0.2, 0.7);
   private swing = new Spring(0, 0.05, 0.94);
-  private scarf: (Point & { px: number; py: number })[] = [];
+  private ribbon: (Point & { px: number; py: number })[] = [];
   private airborne = false;
   private running = false;
   /** Ticks since the current clip, or gait, took over. */
   private held = 0;
   private clip = "";
-  private stance: Stance = "ground";
   private top = 0;
   private landAt = -99;
   private landHard = 0;
@@ -105,9 +102,9 @@ export class Animator {
     this.sprout.reset();
     this.headLag.reset();
     this.swing.reset();
-    this.scarf = Array.from({ length: SCARF }, (_, i) => {
-      const x = p.x - this.turn * i * SCARF_LINK * 0.6,
-        y = p.y - 13 + i * SCARF_LINK * 0.8;
+    this.ribbon = Array.from({ length: RIBBON }, (_, i) => {
+      const x = p.x - this.turn * i * LINK * 0.6,
+        y = p.y - 26 + i * LINK * 0.8;
       return { x, y, px: x, py: y };
     });
   }
@@ -174,7 +171,7 @@ export class Animator {
     if (this.arm || this.holding !== null) return;
     const s = solve(this.pose);
     const part = this.loose.add({
-      kind: "nearArm", colors: ivory, a: -this.pose.nearArm * this.turn,
+      kind: "nearArm", colors: regalia, a: -this.pose.nearArm * this.turn,
       x: this.last.x + s.arms.near.elbow.x * this.turn, y: this.last.y + s.arms.near.elbow.y,
       vx, vy: -3.2, va: vx > 0 ? 0.32 : -0.32,
     });
@@ -231,7 +228,6 @@ export class Animator {
 
     const [name, target] = this.choose(g, d, t);
     // Ease into a clip, then follow it exactly, so a planted foot never lags behind its stride.
-    this.stance = STANCE[name];
     const key = name + this.running;
     this.held = key === this.clip ? this.held + 1 : 0;
     this.clip = key;
@@ -290,11 +286,12 @@ export class Animator {
     return [name, pose];
   }
 
-  /** Verlet scarf, pinned at the neck. */
+  /** Verlet ribbon, pinned to the knob on the helmet. */
   private trail(at: Point, t: number, reduced: boolean) {
     const s = solve(this.pose);
-    const pin = { x: at.x + (s.neck.x - 1.7) * this.turn, y: at.y + s.neck.y + 0.7 };
-    const chain = this.scarf;
+    const lean = s.tilt + this.headLag.x,
+      pin = { x: at.x + (s.head.x + Math.sin(lean) * (HAT - 2)) * this.turn, y: at.y + s.head.y - Math.cos(lean) * (HAT - 2) };
+    const chain = this.ribbon;
     chain[0].x = pin.x;
     chain[0].y = pin.y;
     for (let i = 1; i < chain.length; i++) {
@@ -314,7 +311,7 @@ export class Animator {
           dx = b.x - a.x,
           dy = b.y - a.y,
           len = Math.hypot(dx, dy) || 1,
-          fix = (len - SCARF_LINK) / len;
+          fix = (len - LINK) / len;
         const share = i === 1 ? 1 : 0.5;
         b.x -= dx * fix * share;
         b.y -= dy * fix * share;
@@ -356,70 +353,59 @@ export class Animator {
     if (t - this.bonkAt < 50) return "dizzy";
     if (p.heat > 20 || p.damp > 60 || (p.vy > 13 && !p.grounded) || this.arm) return "worry";
     if (g.crane?.player || p.pigeons > PIGEON_GATHER_TICKS) return "worry";
-    if (p.zip || p.planted || (!p.grounded && !p.climbing) || t - this.throwAt < 26 || (g.party && t % 400 > 200)) return "joy";
+    if (p.zip || p.planted || (!p.grounded && !p.climbing) || t - this.throwAt < 26 || (g.rebuilt && t % 900 > 860)) return "joy";
     return t % 206 >= 199 || t % 517 >= 510 ? "blink" : "open";
   }
 
   /** The player, in world coordinates. */
-  player(c: Brush, g: Game, reduced: boolean, skin: Skin) {
+  player(c: Brush, g: Game, reduced: boolean) {
     const p = this.foot(g);
     const printing = g.phase === "printing";
-    const back = g.player.climbing && g.phase === "alive";
-    if (skin.scarf && !printing) this.drawScarf(c, back);
+    if (!printing) this.drawRibbon(c);
     c.save();
     c.translate(p.x, p.y);
     c.scale(Math.abs(this.turn) < 0.12 ? 0.12 * g.player.facing : this.turn, 1);
-    skin.player(c, printing ? clip.idle(0) : { ...this.pose, head: this.pose.head + this.headLag.x }, {
+    drawRobot(c, printing ? clip.idle(0) : { ...this.pose, head: this.pose.head + this.headLag.x }, {
       face: printing ? "blink" : reduced && g.ticks % 206 >= 199 ? "open" : this.face(g),
       t: reduced ? 0 : g.ticks,
-      stance: printing ? "ground" : this.stance,
-      carrying: this.holding !== null,
+      back: g.player.climbing && g.phase === "alive",
       missing: this.arm ? new Set<PartKind>(["nearArm"]) : undefined,
-      sprout: this.holding !== null ? 1.5 : this.sprout.x,
+      bend: this.holding !== null ? 0 : this.sprout.x,
       rebuilt: g.rebuilt,
       assembled: printing ? g.phaseTicks / PRINT_TICKS : undefined,
     });
     c.restore();
-    if (back && skin.scarf) this.drawScarf(c, true);
   }
 
-  private drawScarf(c: Brush, back: boolean) {
-    const n = this.scarf;
+  private drawRibbon(c: Brush) {
+    const n = this.ribbon;
     if (!n.length) return;
-    const ribbon = (width: number, color: string, from = 0) => {
-      c.beginPath();
-      const left: number[] = [],
-        right: number[] = [];
-      for (let i = from; i < n.length; i++) {
-        const a = n[Math.max(0, i - 1)],
-          b = n[Math.min(n.length - 1, i + 1)],
-          len = Math.hypot(b.x - a.x, b.y - a.y) || 1,
-          w = width * mix(0.75, 1.25, i / (n.length - 1));
-        left.push(n[i].x - ((b.y - a.y) / len) * w, n[i].y + ((b.x - a.x) / len) * w);
-        right.unshift(n[i].x + ((b.y - a.y) / len) * w, n[i].y - ((b.x - a.x) / len) * w);
-      }
-      const pts = [...left, ...right];
-      c.moveTo(pts[0], pts[1]);
-      for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
-      c.closePath();
-      c.fillStyle = color;
-      c.strokeStyle = color;
-      c.lineWidth = 0.4;
-      c.lineJoin = "round";
-      c.fill();
-      c.stroke();
-    };
-    ribbon(1.75, ivory.ink);
-    ribbon(1.25, "#c78458");
-    ribbon(1.25, "#ebbb4b", n.length - 2);
-    if (back) return;
-    // The wrap around its neck.
-    line(c, ivory.ink, 3.1, [n[0].x, n[0].y, n[0].x + this.turn * 3.4, n[0].y + 0.2]);
-    line(c, "#c78458", 2, [n[0].x, n[0].y, n[0].x + this.turn * 3.4, n[0].y + 0.2]);
+    const left: number[] = [],
+      right: number[] = [];
+    n.forEach((at, i) => {
+      const a = n[Math.max(0, i - 1)],
+        b = n[Math.min(n.length - 1, i + 1)],
+        len = Math.hypot(b.x - a.x, b.y - a.y) || 1,
+        w = mix(0.7, 1.7, i / (n.length - 1)),
+        nx = ((b.y - a.y) / len) * w,
+        ny = ((b.x - a.x) / len) * w;
+      left.push(at.x - nx, at.y + ny);
+      right.unshift(at.x + nx, at.y - ny);
+    });
+    // Swallow-tailed, like any ribbon that has won something.
+    const end = n[n.length - 1],
+      before = n[n.length - 2];
+    const pts = [...left, mix(end.x, before.x, 0.8), mix(end.y, before.y, 0.8), ...right];
+    c.beginPath();
+    for (let i = 0; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+    c.closePath();
+    pen(c, 1.3);
+    c.fillStyle = hue.sun;
+    c.fill();
   }
 
   /** Everything that has come off, in world coordinates. */
-  drawLoose(c: Brush, g: Game, skin: Skin) {
+  drawLoose(c: Brush, g: Game) {
     for (const l of this.loose.parts) {
       const mine = this.arm?.part === l,
         alpha = mine ? 1 : clamp(fading(l));
@@ -430,8 +416,8 @@ export class Animator {
           p = this.foot(g);
         const x = p.x + s.x * this.turn,
           y = p.y + s.y;
-        glow(c, l.x, l.y, 12, "86,228,195", 0.5);
-        for (const [w, col] of [[1.6, "rgba(86,228,195,.35)"], [0.6, "#aff2e2"]] as const) {
+        glow(c, l.x, l.y, 12, "255,214,60", 0.7);
+        for (const [w, col] of [[1.7, hue.ink], [0.8, hue.sun]] as const) {
           c.beginPath();
           c.moveTo(x, y);
           c.quadraticCurveTo((x + l.x) / 2, (y + l.y) / 2 - 6, l.x, l.y);
@@ -444,15 +430,16 @@ export class Animator {
       c.globalAlpha = alpha;
       c.translate(l.x, l.y);
       c.rotate(l.a);
-      skin.part(c, l.kind, l.bend, l.colors, mine && g.rebuilt);
+      drawPart(c, l.kind, l.bend, l.colors, mine && g.rebuilt);
       c.restore();
     }
   }
 
   /** Eases a picked-up thing from where it was to the top of the player. */
-  carryOffset(g: Game, skin: Skin): Point {
+  carryOffset(g: Game): Point {
     const k = smooth((g.ticks - this.holdAt) / PICKUP);
-    const top = skin.carry(this.pose);
+    const s = solve(this.pose),
+      top = { x: s.head.x + Math.sin(s.tilt) * HAT, y: s.head.y - Math.cos(s.tilt) * (HAT - 0.4) };
     // The simulation carries things level with the top of the player's box.
     const carriedAt = -(g.player.h - 0.05) * T;
     return { x: mix(this.carriedFrom, top.x * this.turn, k), y: mix(0, top.y, k) - carriedAt };
@@ -464,7 +451,7 @@ export class Animator {
     const p = this.foot(g);
     for (let i = 0; i < 3; i++) {
       const a = age / 6 + (i * TAU) / 3;
-      dot(c, p.x + Math.cos(a) * 8.5, p.y - 25 + Math.sin(a) * 2.2, 1.1, i ? "#f1d184" : "#57e4c3");
+      twinkle(c, p.x + Math.cos(a) * 9.5, p.y - 25 + Math.sin(a) * 2.4, 2.8, i ? hue.sun : hue.pink);
     }
   }
 }

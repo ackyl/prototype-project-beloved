@@ -8,7 +8,7 @@ export type TraitId = "flat" | "spring" | "magnet" | "charged" | "balloon";
 export type TraitDef = {
   id: TraitId;
   name: string;
-  /** One short sentence: the property, in the android's words. */
+  /** One short sentence: the property, in the inspector's words. */
   line: string;
   /** Fixed box size. Without one, the body keeps the size of its pose. */
   size?: { w: number; h: number };
@@ -30,7 +30,7 @@ export type TraitDef = {
   parachute?: boolean;
   /** What Rook calls it when it shows up in a lineup. */
   nickname: string;
-  /** The android's first reaction, the first time this property turns up. */
+  /** The inspector's first reaction, the first time this property turns up. */
   firstLine: string;
 };
 
@@ -38,57 +38,57 @@ export const TRAITS: Record<TraitId, TraitDef> = {
   spring: {
     id: "spring",
     name: "Spring-Loaded",
-    line: "This body is surprisingly good at bouncing things.",
+    line: "Throws back anything that lands on it. So do I, lately.",
     size: { w: 0.8, h: 0.9 },
     gravity: 1,
     maxFall: 18,
     bounces: true,
     nickname: "the springy one",
-    firstLine: "Huh. That one came out springy. I wonder what it bounces.",
+    firstLine: "That one came out springy. More bounce than I ever had alive.",
   },
   flat: {
     id: "flat",
     name: "Flattened",
-    line: "This body is now mostly bridge.",
+    line: "Now mostly bridge. It finally connects with people.",
     size: { w: 2.4, h: 0.3 },
     gravity: 1,
     maxFall: 18,
     glides: true,
     airLift: 2.5,
     nickname: "the flat one",
-    firstLine: "That one's flat. Very flat. Bridge-shaped, even.",
+    firstLine: "That one's flat. You could walk all over it. People did.",
   },
   charged: {
     id: "charged",
     name: "Charged",
-    line: "This body still has enough buzz to run a machine.",
+    line: "Still has enough charge to run a machine. Death did not excuse it from work.",
     gravity: 1,
     maxFall: 18,
     powers: true,
     nickname: "the buzzy one",
-    firstLine: "That one's still humming. Somebody could plug something into that.",
+    firstLine: "That one's still humming. Dead, and it's still on call.",
   },
   magnet: {
     id: "magnet",
     name: "Magnetized",
-    line: "This body sticks to scrap metal and refuses to let go.",
+    line: "Sticks to scrap metal and refuses to let go. We have all worked with one.",
     gravity: 1,
     maxFall: 18,
     magnetic: true,
     nickname: "the clingy one",
-    firstLine: "That one's clinging to things. Scrap metal, mostly.",
+    firstLine: "That one's clinging to the scrap metal. I'm trying not to take it personally.",
   },
   balloon: {
     id: "balloon",
     name: "Inflated",
-    line: "This body floats. Gently. Like a regret.",
+    line: "Floats, gently, like a regret.",
     size: { w: 1.1, h: 1.1 },
     gravity: 0.08,
     maxFall: 0.8,
     airLift: 4,
     parachute: true,
     nickname: "the floaty one",
-    firstLine: "That one floats! I should hold onto it. Literally.",
+    firstLine: "That one floats. I should hold on to it. That's not a metaphor. I checked.",
   },
 };
 

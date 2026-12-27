@@ -21,41 +21,53 @@ export function hash(a: number, b = 0) {
   return s - Math.floor(s);
 }
 
-export const palette = {
-  ink: "#0d1617",
-  night: "#152425",
-  // Violet stone.
-  stoneLight: "#2e565b",
-  stone: "#263f42",
-  stoneDark: "#192c2e",
-  stoneDeep: "#111e20",
-  pebble: "#a68762",
-  pebbleDark: "#816369",
-  // Golden moss: always the top of something you can stand on.
-  moss: "#eab741",
-  mossLight: "#f1d184",
-  mossDark: "#a97639",
-  // Magic and power.
-  glow: "#57e4c3",
-  teal: "#2c5d5f",
-  tealDark: "#1e4344",
-  steel: "#2b4f50",
-  steelDark: "#1a2d30",
-  // Leaves and flowers.
-  pink: "#cb8c62",
-  magenta: "#2b5457",
-  leaf: "#3c7d49",
-  leafDark: "#27715f",
-  // Wood and copper.
-  bark: "#1b2829",
-  barkDark: "#121d1e",
-  copper: "#b28042",
-  copperDark: "#864a55",
-  cream: "#f9ebca",
-  red: "#e54755",
+/** The whole game's paint box. Yellow is kept for things you can stand on or climb. */
+export const hue = {
+  ink: "#1c1826",
+  sky: "#fdfeff",
+  haze: "#dcebf6",
+  // Rooms are always night.
+  cobalt: "#1a3cc8",
+  cobaltDark: "#12289a",
+  cobaltDeep: "#0c1a66",
+  // Trunks and walls.
+  slate: "#7189aa",
+  slateLight: "#9ab0ca",
+  slateDark: "#546a8c",
+  ochre: "#a58f45",
+  ochreDark: "#7d6a34",
+  // Walkable.
+  sun: "#ffd324",
+  sunLight: "#fff09a",
+  sunDark: "#e0a01c",
+  amber: "#ffbf36",
+  // Leaves.
+  blue: "#2f8ade",
+  blueLight: "#74c6f4",
+  green: "#3b9a63",
+  greenDark: "#27694f",
+  lime: "#a9d13c",
+  // Birds, banners and robes.
+  pink: "#ec6ea8",
+  pinkDark: "#b9447f",
+  purple: "#9a4db4",
+  coral: "#f0714f",
+  coralDark: "#b93a58",
+  red: "#da3c2c",
+  redDark: "#982231",
+  // Regalia and scrap: the only metal a magnet likes.
+  brass: "#d9a62e",
+  brassLight: "#fde684",
+  brassDark: "#8b611c",
+  cream: "#faeed2",
+  creamDark: "#d9c39c",
+  peri: "#8ea3e2",
+  periDark: "#5f73bb",
+  teal: "#55cad4",
+  tealDark: "#2f8fa0",
 };
 
-export const cloth = ["#d19a75", "#eec565", "#5bccb1", "#f8e8c3", "#81c2ba"];
+export const cloth = [hue.red, hue.amber, hue.peri, hue.cream, hue.green, hue.pink];
 
 /** Fills the current path, or a list of points, as a polygon. */
 export function poly(c: Brush, fill: string | CanvasGradient, points: number[]) {
@@ -136,17 +148,6 @@ export function glow(c: Brush, x: number, y: number, r: number, rgb: string, str
   c.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
-/** The glass wisps that drift through the block. */
-export function orb(c: Brush, x: number, y: number, r: number, strength = 1) {
-  glow(c, x, y, r * 4, "48,142,145", 0.5 * strength);
-  const g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, 0, x, y, r);
-  g.addColorStop(0, "#b1f2e3");
-  g.addColorStop(0.45, "#318f92");
-  g.addColorStop(1, "#285c5e");
-  dot(c, x, y, r, g);
-  dot(c, x - r * 0.35, y - r * 0.4, r * 0.24, "#ffffff");
-}
-
 /** A four-point twinkle. */
 export function twinkle(c: Brush, x: number, y: number, r: number, color: string) {
   c.beginPath();
@@ -172,4 +173,77 @@ export function leaf(c: Brush, x: number, y: number, len: number, a: number, fil
   c.quadraticCurveTo(x + (ux * len) / 2 - nx, y + (uy * len) / 2 - ny, x, y);
   c.fillStyle = fill;
   c.fill();
+}
+
+// ---------------------------------------------------------------- Pen and ink
+
+/** Runs the pen round the current path. */
+export function pen(c: Brush, width = 0.8, color = hue.ink) {
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.lineJoin = c.lineCap = "round";
+  c.stroke();
+}
+/** Fills the current path and outlines it. */
+export function inked(c: Brush, fill: string | CanvasGradient, width = 0.8) {
+  c.fillStyle = fill;
+  c.fill();
+  pen(c, width);
+}
+export function ibox(c: Brush, x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient, width = 0.8) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, r);
+  inked(c, fill, width);
+}
+export function idot(c: Brush, x: number, y: number, r: number, fill: string | CanvasGradient, ry = r, width = 0.8) {
+  c.beginPath();
+  c.ellipse(x, y, r, ry, 0, 0, TAU);
+  inked(c, fill, width);
+}
+export function ipoly(c: Brush, fill: string | CanvasGradient, points: number[], width = 0.8) {
+  poly(c, fill, points);
+  pen(c, width);
+}
+/** Strokes a path once in ink and again, thinner, in colour: an outlined tube. */
+export function tube(c: Brush, color: string | CanvasGradient, width: number, path: number[] | (() => void), edge = 0.8, cap: CanvasLineCap = "round") {
+  for (const [w, fill] of [[width + edge * 2, hue.ink], [width, color]] as const) {
+    c.beginPath();
+    if (typeof path === "function") path();
+    else for (let i = 0; i < path.length; i += 2) c.lineTo(path[i], path[i + 1]);
+    c.strokeStyle = fill;
+    c.lineWidth = w;
+    c.lineCap = cap;
+    c.lineJoin = "round";
+    c.stroke();
+  }
+}
+/** A pen line that was never quite straight, and sometimes runs past its corner. */
+export function sketch(c: Brush, x1: number, y1: number, x2: number, y2: number, seed: number, width = 0.8, color = hue.ink) {
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1,
+    ux = (x2 - x1) / len,
+    uy = (y2 - y1) / len,
+    n = Math.max(1, Math.round(len / 26)),
+    over = hash(seed, 1) * 1.6;
+  c.beginPath();
+  c.moveTo(x1 - ux * over, y1 - uy * over);
+  for (let i = 1; i <= n; i++) {
+    const f = i / n,
+      m = (i - 0.5) / n,
+      off = (hash(seed, i + 3) - 0.5) * 1.5;
+    c.quadraticCurveTo(x1 + (x2 - x1) * m - uy * off, y1 + (y2 - y1) * m + ux * off, x1 + (x2 - x1) * f, y1 + (y2 - y1) * f);
+  }
+  pen(c, width, color);
+}
+
+const mixed = new Map<string, string>();
+/** Fades a colour towards the sky: 0 is close enough to touch, 1 is gone. */
+export function fade(color: string, k: number, to = hue.haze) {
+  const key = color + k + to;
+  let out = mixed.get(key);
+  if (!out) {
+    const at = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
+    out = "#" + [0, 1, 2].map((i) => Math.round(mix(at(color, i), at(to, i), k)).toString(16).padStart(2, "0")).join("");
+    mixed.set(key, out);
+  }
+  return out;
 }

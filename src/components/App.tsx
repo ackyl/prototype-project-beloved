@@ -23,17 +23,13 @@ import { TRAIT_ORDER, type TraitId } from "../game/data/traits";
 import { DeathBoard } from "./DeathBoard";
 import { erase, load, save, type Store } from "../game/save";
 import { newPlaytest, report, track } from "../game/playtest";
-import { PAPER } from "../game/twist";
 import { NEIGHBOURS } from "../game/data/neighbours";
 import { view } from "../rendering/drawWorld";
 import { T } from "../rendering/vector";
 import { centerX } from "../game/physics";
-import { nextSkin, rememberSkin } from "../rendering/skins";
+import { PIGEON_GATHER_TICKS } from "../game/balance";
 import { Portrait } from "./Portrait";
-import { SkinPicker } from "./SkinPicker";
-import { useSkinnedPage } from "./useSkin";
 import "../styles/menu.css";
-import "../styles/skins.css";
 
 type Bubble = { key: number; who: string; text: string; until: number };
 const BUBBLE_MS = 3800;
@@ -46,10 +42,9 @@ const moveKeys: Record<string, Direction> = {
   ArrowDown: "down",
 };
 const CARD_MS = 4800;
-const NAME_MS = 1800;
 const orientation = window.matchMedia("(orientation: portrait)");
 
-type Modal = "guide" | "pause" | "board" | "paper" | "restart" | null;
+type Modal = "guide" | "pause" | "board" | "restart" | null;
 
 /** Local storage, or null where the browser blocks it. */
 function storage(): Store | null {
@@ -60,24 +55,22 @@ function storage(): Store | null {
   }
 }
 
-rememberSkin(storage());
-
 function MainMenu({ start }: { start: () => void }) {
   return (
     <main className="main-menu" aria-labelledby="main-menu-title">
-      <SceneArt kind="menu" className="menu-hero" label="A small android on the edge of its block, with a few of its old bodies nearby." />
+      <SceneArt kind="menu" className="menu-hero" label="A small robot in a tall brass helmet, standing in a giant forest with a few of its old bodies nearby." />
       <div className="menu-copy">
         <p className="menu-series">Project Beloved</p>
         <h1 id="main-menu-title">Every Death is a Toll</h1>
+        <p className="menu-pitch">You are quality assurance. Everything here has to be tested to destruction. You are the one being destroyed.</p>
         <button className="menu-start" type="button" onClick={start}>
-          Start
+          Clock in
         </button>
-        <SkinPicker />
         <section className="menu-help" aria-labelledby="menu-help-title">
           <h2 id="menu-help-title">How to play</h2>
           <ol>
             <li>Move, jump and climb with the arrow keys, or the joystick and Jump.</li>
-            <li>Press E or Use to work machines and meet the neighbours.</li>
+            <li>Press E or Use to work machines and meet your colleagues.</li>
             <li>Grab and throw old bodies with Q or Grab / Throw. Stack them to reach new places.</li>
           </ol>
         </section>
@@ -88,7 +81,6 @@ function MainMenu({ start }: { start: () => void }) {
 
 export function App() {
   useTouch();
-  const worn = useSkinnedPage();
   const [g, setG] = useState<GameState>(() => load(storage()) ?? createGame()),
     [dark, setDark] = useState<{ who: string; text: string }[] | null>(null),
     [modal, setModal] = useState<Modal>(null),
@@ -96,7 +88,6 @@ export function App() {
     [sound] = useState(() => new Sound()),
     [audio, setAudio] = useState(false),
     [card, setCard] = useState<LastDeath | null>(null),
-    [named, setNamed] = useState(false),
     [found, setFound] = useState<TraitId | null>(null),
     [hint, setHint] = useState<string | null>(null),
     [carrying, setCarrying] = useState(g.player.holding !== null),
@@ -108,7 +99,6 @@ export function App() {
     returnFocus = useRef<HTMLElement | null>(null),
     cardTimer = useRef(0),
     foundTimer = useRef(0),
-    nameTimer = useRef(0),
     bubbleKey = useRef(0),
     bubbleLayer = useRef<HTMLDivElement>(null),
     playtest = useRef(newPlaytest()),
@@ -142,10 +132,10 @@ export function App() {
     };
   }, [g, started]);
 
-  // The street's ambient pigeons, when audio is on.
+  // The street's ambient ducks, when audio is on.
   useEffect(() => {
     const id = window.setInterval(() => {
-      if (!paused && document.hasFocus()) sound.coo();
+      if (!paused && document.hasFocus()) sound.quack();
     }, 9000);
     return () => window.clearInterval(id);
   }, [sound, paused]);
@@ -170,15 +160,6 @@ export function App() {
     command(g, { type: "clear" });
     setCopied("");
     setModal(next);
-  };
-
-  /** Next look, without missing a step. The name shows briefly: it is hard to tell what you got otherwise. */
-  const change = () => {
-    nextSkin();
-    sound.boing();
-    setNamed(true);
-    window.clearTimeout(nameTimer.current);
-    nameTimer.current = window.setTimeout(() => setNamed(false), NAME_MS);
   };
 
   useEffect(() => {
@@ -222,9 +203,6 @@ export function App() {
       } else if (e.code === "KeyE") {
         e.preventDefault();
         if (down && !e.repeat) command(g, { type: "interact" });
-      } else if (e.code === "KeyV") {
-        e.preventDefault();
-        if (down && !e.repeat) change();
       }
     };
     window.addEventListener("keydown", key);
@@ -259,7 +237,6 @@ export function App() {
     () => () => {
       window.clearTimeout(cardTimer.current);
       window.clearTimeout(foundTimer.current);
-      window.clearTimeout(nameTimer.current);
     },
     [],
   );
@@ -268,8 +245,7 @@ export function App() {
     switch (e.type) {
       case "death":
         save(storage(), g);
-        if (e.cause === "laughing") sound.laugh();
-        else sound.death(e.isNew);
+        sound.death(e.isNew);
         if (e.traitNew) window.setTimeout(() => sound.discover(), 900);
         setCard(e);
         window.clearTimeout(cardTimer.current);
@@ -284,7 +260,6 @@ export function App() {
       case "twist":
         save(storage(), g);
         if (e.step === 2) setDark([]);
-        if (e.step === 3) open("paper");
         setRevision((n) => n + 1);
         return;
       case "bonk":
@@ -376,7 +351,7 @@ export function App() {
       const n = g.level.neighbours.find((n) => n.id === who);
       const p = g.player;
       const x = n ? n.x : centerX(p),
-        y = n ? n.y - 2.35 : p.y - 0.95;
+        y = n ? n.y - 2.75 : p.y - (p.pigeons > PIGEON_GATHER_TICKS ? 2.6 : 0.95);
       (el as HTMLElement).style.setProperty("--speaker-x", (((x * T - view.camX) / view.w) * 100).toFixed(2) + "%");
       (el as HTMLElement).style.setProperty("--speaker-y", (((y * T - view.camY) / view.h) * 100).toFixed(2) + "%");
     }
@@ -385,9 +360,9 @@ export function App() {
   if (portrait) {
     return (
       <main className="rotate-screen">
-        <Portrait skin={worn} size={76} />
-        <h1>Rotate to play</h1>
-        <p>Turn your device to landscape.</p>
+        <Portrait size={96} />
+        <h1>Wrong orientation</h1>
+        <p>Rotate your device to landscape. This has been logged.</p>
       </main>
     );
   }
@@ -406,18 +381,19 @@ export function App() {
   }
 
   const unique = uniqueDeaths(g);
+  const signOff = g.rebuilt ? "under review" : "pending";
   const properties = Object.keys(g.traits).length;
   return (
     <main className={reduced ? "reduce-motion" : ""}>
       <header className="topbar" inert={paused}>
         <div className="identity">
-          <Portrait skin={worn} size={38} />
+          <Portrait size={44} />
           <div>
             <h1 className="wordmark" aria-label="Project Beloved">Beloved</h1>
             <p className="status" aria-live="polite">
-              <span>Attempts <b>{pad(g.attempts)}</b></span>
+              <span>Runs <b>{pad(g.attempts)}</b></span>
               {properties > 0 && <span className="properties">Bodies <b>{properties}/{TRAIT_ORDER.length}</b></span>}
-              <span className="human">Human <b>{g.board.laughing ? "provisionally" : "not yet"}</b></span>
+              <span className="human">Sign-off <b>{signOff}</b></span>
             </p>
           </div>
         </div>
@@ -425,12 +401,12 @@ export function App() {
         <div className="top-actions">
           <button
             className="board-btn"
-            title="Death Board (Tab)"
-            aria-label={`Death Board, ${unique} of ${BOARD.length} discoveries`}
+            title="Defect Board (Tab)"
+            aria-label={`Defect Board, ${unique} of ${BOARD.length} defects found`}
             onClick={() => open("board")}
           >
-            <span>Discoveries <b>{String(unique).padStart(2, "0")} / {BOARD.length}</b></span>
-            <span className="board-key">Death Board <kbd>Tab</kbd></span>
+            <span>Defects <b>{String(unique).padStart(2, "0")} / {BOARD.length}</b></span>
+            <span className="board-key">Defect Board <kbd>Tab</kbd></span>
             <span className="meter"><i style={{ width: (100 * unique / BOARD.length) + "%" }} /></span>
           </button>
           <button
@@ -445,9 +421,6 @@ export function App() {
           >
             <Icon name={audio ? "sound" : "mute"} />
           </button>
-          <button className="square" title={`Change skin (V). Wearing ${worn.name}`} aria-label={`Change skin. Wearing ${worn.name}`} onClick={change}>
-            <Icon name="skin" />
-          </button>
           <button className="square" title="Pause (Esc)" aria-label="Pause" onClick={() => open("pause")}>
             <Icon name="pause" />
           </button>
@@ -460,7 +433,6 @@ export function App() {
             <kbd>E</kbd> {hint}
           </p>
         ) : null}
-        {named ? <p className="skin-name" role="status" key={worn.id}>{worn.name}</p> : null}
         <div className="bubbles" ref={bubbleLayer} aria-live="polite">
           {bubbles.map((b) => (
             <p key={b.key} className={`bubble ${b.who}`} data-who={b.who}>
@@ -500,9 +472,6 @@ export function App() {
           <li>
             <kbd>E</kbd> Use
           </li>
-          <li>
-            <kbd>V</kbd> Skin
-          </li>
           {carrying && <li className="hint">↑ + Q to throw high · ↓ + Q to set down</li>}
         </ul>
       </section>
@@ -513,33 +482,19 @@ export function App() {
             <HowToPlay play={() => open(null)} skip={() => open("pause")} />
           ) : modal === "board" ? (
             <DeathBoard g={g} close={() => open(null)} />
-          ) : modal === "paper" ? (
-            <div className="dialog paper-reveal" role="dialog" aria-modal="true" aria-labelledby="paper-title">
-              <p className="eyebrow">Pinned to the Death Board by Rook</p>
-              <h2 id="paper-title" className="paper">
-                <span className="half">{PAPER.left}</span> <span className="half rook-half">{PAPER.right}</span>
-              </h2>
-              <p>
-                It's from Rook's school poster, <i>Things Only Humans Do</i>. Every one of your deaths had the
-                whole block dying laughing. And now, for the first time, so are you.
-              </p>
-              <button className="text-button" onClick={() => open(null)}>
-                Laugh
-              </button>
-            </div>
           ) : modal === "restart" ? (
             <div className="dialog" role="dialog" aria-modal="true" aria-labelledby="restart-title">
               <h2 id="restart-title">Start over?</h2>
               <p>
-                This erases the Death Board, the attempt count and every old body. Bas will be thrilled. It can't be
-                undone.
+                This erases the Defect Board, the run count and every old body. It can't be undone. Nobody will
+                remember any of it. Officially.
               </p>
               <div className="row">
                 <button className="text-button" onClick={() => open("pause")}>
                   Keep my bodies
                 </button>
                 <button className="text-button danger" onClick={startOver}>
-                  Erase and start over
+                  Erase everything
                 </button>
               </div>
             </div>
@@ -551,17 +506,16 @@ export function App() {
                   <Icon name="close" />
                 </button>
               </div>
-              <p>The block holds its breath. The pigeons do not, but they are polite about it.</p>
-              <SkinPicker />
+              <p>Your break has been logged. The ducks are covering for you.</p>
               <p className="micro">
-                Human {g.board.laughing ? "provisionally" : "not yet"} · Bodies {properties}/{TRAIT_ORDER.length}
+                Sign-off {signOff} · Bodies {properties}/{TRAIT_ORDER.length}
               </p>
               <p className="micro">
                 Motion: {reduced ? "reduced (system setting)" : "full"} · Progress saves in this browser.
               </p>
               <div className="row">
                 <button className="text-button" onClick={() => open(null)}>
-                  Resume
+                  Back to work
                 </button>
                 <button className="text-button quiet" onClick={() => open("guide")}>
                   How to Play

@@ -164,7 +164,7 @@ export function updatePlayer(g: Game): number | null {
     input.jumpBuffer = 0;
     input.upBuffer = 0;
     boing(g, spring);
-    if (firstTime(g, "bounce")) emit(g, { type: "speech", who: "you", text: "Boing! Attempt " + (spring.attempt ?? 0) + " is still being helpful. Good job, me." });
+    if (firstTime(g, "bounce")) emit(g, { type: "speech", who: "you", text: "Run " + (spring.attempt ?? 0) + " is dead and still supporting the team. Inspiring. Horrible." });
   } else if (hit === "floor") {
     p.climbing = false;
     p.jumpCut = true;

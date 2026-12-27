@@ -18,7 +18,7 @@ describe("playtest notes", () => {
     expect(notes).toContain("Session: 2:20 of play");
     expect(notes).toContain("Deaths this session: 2 (1 new)");
     expect(notes).toContain("0:41 First death this session");
-    expect(notes).toContain("0:41 Found #1 Gravity Research");
+    expect(notes).toContain("0:41 Found #1 Gravity Compliance");
     expect(notes).toContain("1:11 First Spring-Loaded body this session");
     expect(notes).toContain("1:20 First spring bounce");
     expect(notes).toContain("2:20 Powered Bas's freight lift");
